@@ -85,6 +85,12 @@ async function clientForPractice(config) {
   return window.supabase.createClient(config.url, config.key, { auth: { detectSessionInUrl: false } });
 }
 
+function reopenCatalog() {
+  sync?.stop();
+  history.replaceState(null, '', location.pathname);
+  location.reload();
+}
+
 export async function connectAccount(changed) {
   $('syncNow').onclick = () => {
     if (!sync) location.reload();
@@ -97,7 +103,7 @@ export async function connectAccount(changed) {
     const hasLogin = Boolean(localStorage.getItem(authKey));
     if (!hasLogin) {
       window.addEventListener('storage', e => {
-        if (e.key === authKey && e.newValue) location.reload();
+        if (e.key === authKey && e.newValue) reopenCatalog();
       });
       return status('guest');
     }
@@ -112,9 +118,7 @@ export async function connectAccount(changed) {
     useAccount(sync.store);
     client.auth.onAuthStateChange((event, session) => {
       if (session?.user?.id === user.id) return;
-      sync.stop();
-      history.replaceState(null, '', location.pathname);
-      location.reload();
+      reopenCatalog();
     });
     $('cloudState').title = user.email || '';
     $('importGuest').onclick = () => {

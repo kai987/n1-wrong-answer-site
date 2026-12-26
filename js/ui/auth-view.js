@@ -1,4 +1,7 @@
 export function showLoginMode() {
+  // The SDK may still be loading while a password manager fills the form.
+  // A native submit before auth is ready would discard the practice return URL.
+  for (const button of document.querySelectorAll('#authForm button')) button.disabled = false;
   document.getElementById('authForm')?.classList.remove('is-hidden');
   document.getElementById('recoveryForm')?.classList.add('is-hidden');
 }

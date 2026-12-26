@@ -25,11 +25,11 @@
       <div class="field"><label for="authEmail">邮箱</label><input class="control" id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
       <div class="field"><label for="authPassword">密码</label><input class="control" id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="已有账号用原密码；新注册至少 12 位"></div>
       <div class="auth-actions">
-        <button class="btn primary" type="submit" id="signInBtn">登录</button>
-        <button class="btn" type="button" id="signUpBtn">注册</button>
+        <button class="btn primary" type="submit" id="signInBtn" disabled>登录</button>
+        <button class="btn" type="button" id="signUpBtn" disabled>注册</button>
       </div>
-      <div class="auth-helper-actions"><button class="auth-link" type="button" id="forgotPasswordBtn">忘记密码？</button></div>
-      <p class="note" id="authMessage">首次使用请注册；如果 Supabase 开启了邮箱确认，请先点击验证邮件中的链接。</p>
+      <div class="auth-helper-actions"><button class="auth-link" type="button" id="forgotPasswordBtn" disabled>忘记密码？</button></div>
+      <p class="note" id="authMessage">正在连接登录服务…</p>
     </form>
     <form id="recoveryForm" class="auth-form is-hidden" aria-labelledby="recoveryTitle">
       <h2 id="recoveryTitle">设置新密码</h2>
