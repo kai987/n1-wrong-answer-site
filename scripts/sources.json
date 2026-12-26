@@ -1,0 +1,406 @@
+{
+  "2016-07": {
+    "first": 3,
+    "last": 18,
+    "paper": [
+      2374762,
+      "68a8bc3a520294d1b330bcb2e11c862f9699fec9e9a71a7189067f09c30519f5"
+    ],
+    "audio": [
+      111308679,
+      "51350e43ff8fe8fc0579e611345501cb61cc7e8706814c2fadb7c384affc8fec"
+    ],
+    "transcript": [
+      9203361,
+      "7ca1829171aa516d58c9f8366b36334e78ac1e91992ac1f50138d96420c5d689"
+    ],
+    "notes": [
+      7753238,
+      "e9a98a749242747a9e1098e718bc810d797ed438b5dd6bf0e7c9c6dd11113c2e"
+    ]
+  },
+  "2016-12": {
+    "first": 3,
+    "last": 17,
+    "paper": [
+      2752029,
+      "7cc24f526f259b84162bc5b8bc68f4ebe58263fddc83a6ae27d927bfdb60ff60"
+    ],
+    "audio": [
+      109088406,
+      "25f3cc72e8b92d7a6f66a05c799f39edb240cd28f00c6a659a7c4e0b51128e19"
+    ],
+    "transcript": [
+      8828401,
+      "3e2f4b333de8c3bbd09153d5cf99446e9f93c2c74a650967d0cd1620d07db727"
+    ],
+    "notes": [
+      8430438,
+      "834ba97c3ce1b52994dec8916f99038335461cc43611d5b5051b27b61ecfe1d8"
+    ]
+  },
+  "2017-07": {
+    "first": 2,
+    "last": 16,
+    "paper": [
+      6195467,
+      "e65e29e7637829d98db9b8e7e383304de1c6a6410aeab8a7dc786b75affc4bb4"
+    ],
+    "audio": [
+      101060502,
+      "0e142166bc99951e94600a871fd0c37031403fa76a9ee5910b97e28d5058c578"
+    ],
+    "transcript": [
+      8037146,
+      "097df86fb3667fed5bc93b040a69dfa15be082f9274f322b9c08b85f85a9a869"
+    ],
+    "notes": [
+      7891778,
+      "afdcab169461ed02b109d6e4997546996052b9a0ebb1ab67ec759d49dcc6e2df"
+    ]
+  },
+  "2017-12": {
+    "first": 2,
+    "last": 17,
+    "paper": [
+      6407287,
+      "933f6a24fbcbb2b2100f5fc68b29b3c82658d73c177843183ad611560982923d"
+    ],
+    "audio": [
+      111359382,
+      "e47e8766e9913c99385742e744f4dd043f09c1d7c96d5bbd7bd6566bbd928dc6"
+    ],
+    "transcript": [
+      8528422,
+      "03ad3faaf814746265bc4e9689269253998fd5fd9813d57fb0ba5ca4416d5552"
+    ],
+    "notes": [
+      7486320,
+      "5e2c8186a73c1d40b2e257610620ba350ede67096827299050585d013708028b"
+    ]
+  },
+  "2018-07": {
+    "first": 2,
+    "last": 16,
+    "paper": [
+      6056144,
+      "9884b4dcdc68f2e292ac538c98894008bae9442a7344152136e63f9a84af4dd7"
+    ],
+    "audio": [
+      109317270,
+      "15496e883088c623b752b1c41b29d730929b42cbc3f5e7fd8b84374462e20d80"
+    ],
+    "transcript": [
+      7579676,
+      "b580f4fa07cfefe5a87df44a05beefc9ef29f5240fd3ac5a8e16cff6b9f9d197"
+    ],
+    "notes": [
+      7800534,
+      "5980ae10a10954fdadec0bf3571e90bfebaa834d2e48a4623d59519689639219"
+    ]
+  },
+  "2018-12": {
+    "first": 2,
+    "last": 15,
+    "paper": [
+      20376007,
+      "8361c980918c9628f946511980e49d3813f7e76879e7c4094b612eaa994c5b0d"
+    ],
+    "audio": [
+      104379030,
+      "203e8d567d3744e6b988fe62d1497ae772b746e7a386673e770eafb5d37c464f"
+    ],
+    "transcript": [
+      7750622,
+      "4e17a71706a8da257d11591185d85c0aa49751a9b1e1d80bc71b8ebcdb7bc782"
+    ],
+    "notes": [
+      7656606,
+      "c4d7953fe13c89ef7dad1f7cda95fc57fe23cf898f0a5bdf5fbd0cbc458a0c63"
+    ]
+  },
+  "2019-07": {
+    "first": 2,
+    "last": 14,
+    "paper": [
+      19242540,
+      "89f9c24f86365d6deeda342ab4edd8c73a7ad821769801f7c7dc4f2b2e58504f"
+    ],
+    "audio": [
+      96291990,
+      "3c3a293e45483cc48d0d18c1869cbc1358509ccd03cf33a5397fc25b18ab518f"
+    ],
+    "transcript": [
+      7918656,
+      "7b6b0c1f171e8dccb96f96b327c3d134f4ac11606b1d8cb982be9391be7ee02e"
+    ],
+    "notes": [
+      7349515,
+      "7b9923817fe3a0087f227e514eb13d9f5c0081cb7d9e020d75dcdd3b7b633ad3"
+    ]
+  },
+  "2019-12": {
+    "first": 2,
+    "last": 14,
+    "paper": [
+      19535542,
+      "3de4fb86030cbaad63ad8cbedb9a97b7c6adaf88fb0aa63642920e0a1941f89e"
+    ],
+    "audio": [
+      106912662,
+      "782099844cfd6055ff7048be2d566484a9eb1f01662bd547eb8bbaad080fb043"
+    ],
+    "transcript": [
+      8159417,
+      "9e79c1a37e7c834ec0ea29ea1c65baa32536a9709ce31b862e80af0ed3cb41be"
+    ],
+    "notes": [
+      6105284,
+      "fe68ef6a6bc876d028c030e6607b4724d13351e7830fe9d7f3c04fef2b95bae9"
+    ]
+  },
+  "2020-12": {
+    "first": 2,
+    "last": 27,
+    "paper": [
+      7768597,
+      "8512a08740444cff8415e7499c5440170de266a4eadb922d99cc67507ba41bb9"
+    ],
+    "audio": [
+      104924205,
+      "4b34ff8f8f738f23ac3962aa507b818e81b64c30d0e95ff911acd98fa4b40f0f"
+    ],
+    "transcript": [
+      7824098,
+      "ee3ef59cde657585ab88bd77b261a55ce2a51eacc389230201932f45a572d62f"
+    ],
+    "notes": [
+      7540878,
+      "4ce916121c2d276286523b76e92381cd1fba9e867448e02e45bf53b009a179e3"
+    ]
+  },
+  "2021-07": {
+    "first": 2,
+    "last": 28,
+    "paper": [
+      8069694,
+      "94492bcacd090d20b8dc452fdde263e0f0b6c4a912311a1cd308cfb66c9210eb"
+    ],
+    "audio": [
+      103485741,
+      "715f5b175708963128f129e60d504910b6fdcfceb5f4891cb2b3642444f9c13f"
+    ],
+    "transcript": [
+      7408065,
+      "0398e53928dbd9ed3b01ec70c41cdb91195d12e615c4c00cc919e3953edde997"
+    ],
+    "notes": [
+      8368204,
+      "aaa5ef3bcba71283aa2b5e2e64735ca5684ce01353e250fde446681f103f6dde"
+    ]
+  },
+  "2021-12": {
+    "first": 2,
+    "last": 28,
+    "paper": [
+      20226002,
+      "2ab5a846139be6ddb3a65db9e1d44c0e9aa8fbc8f98853fb1e01cd9ca7bd1075"
+    ],
+    "audio": [
+      110979885,
+      "a030b5a1f2680255f1f4c19c19256d3f00c6c85ff1ecb09b29b2584186f54661"
+    ],
+    "transcript": [
+      7697133,
+      "8a9769e2b0151ef2d2723fb41e810acb3b265ee2f8caff0896373db5aaa1729f"
+    ],
+    "notes": [
+      9730202,
+      "0d6defae37821ea2804f1d4c5ed0e4322e37870f45f822f6df898065278f54e3"
+    ]
+  },
+  "2022-07": {
+    "first": 2,
+    "last": 28,
+    "paper": [
+      20712096,
+      "a6b82e227b8a176d6431430f8d0f43865f38a6b30e57b415f608eddd046b3a6c"
+    ],
+    "audio": [
+      113847702,
+      "8a7565265c01d99118259a434521417e7b461965d76f0642f9f82d38bddba53e"
+    ],
+    "transcript": [
+      7780817,
+      "e0befd51fcc60b765866f65774e39e0c3cf410ab1ec7018bfbba03b9a00c25ba"
+    ],
+    "notes": [
+      7205196,
+      "7391dcd6a82f05e1d16656a0831f5f3199e5dae150393048f77e59453a60b167"
+    ]
+  },
+  "2022-12": {
+    "first": 2,
+    "last": 27,
+    "paper": [
+      20368825,
+      "2fc4c64de311d8526b8880d27377d39d0b8a766bf3986c4752287fe2e1856cae"
+    ],
+    "audio": [
+      90550317,
+      "6aae1b2ae7545c922d5cf38bd90bf0dbe09bc0cf3fc7077013e040294c02d51a"
+    ],
+    "transcript": [
+      16882952,
+      "2b1683cd56a47259a7841c376f9abebb9c3538ed01a24a703475730ca9496b48"
+    ],
+    "notes": [
+      9766148,
+      "756fb0f2adec3654c43db34d5d1df849a67a96a22db9b84941b10762ba2b8c86"
+    ]
+  },
+  "2023-07": {
+    "first": 2,
+    "last": 27,
+    "paper": [
+      20184708,
+      "9276339c0ada3c0826f96604a66549c8506cb13e1dda098bd3fa2a4249cf1a4d"
+    ],
+    "audio": [
+      55853019,
+      "ac88c07e9b164a4ed12f166cd1762d23343083338ab9167c6ea93d0eaf26fa3b"
+    ],
+    "transcript": [
+      6448664,
+      "deb094db3b8f5cbaf0e11b5e0082f2c53a1b1b4f09ce0f7e3873ff3bcf75d4c4"
+    ],
+    "notes": [
+      8016030,
+      "4f4c1d61064125492b96da40ebf0d549986d8df73920e7dcede3019af778ddba"
+    ]
+  },
+  "2023-12": {
+    "first": 2,
+    "last": 27,
+    "paper": [
+      20269406,
+      "03cf996acddcd2ed01b374bc9ea93576db74e93869533e7f12753b41b529fe7b"
+    ],
+    "audio": [
+      48822736,
+      "15d865e193830b2dbeab3052203c2f976fbdfdb7ff802bff099ebb6a538f4ffe"
+    ],
+    "transcript": [
+      6646320,
+      "e5543c19ea16351bef9f4926d2d5a2079e8b2bcf59cf7fbf521903037f1e50ef"
+    ],
+    "notes": [
+      9158922,
+      "d64ccb12210fcb8718517b0d4c57432cb74e27e113fd07ee37ce38e547d8bac7"
+    ]
+  },
+  "2024-07": {
+    "first": 2,
+    "last": 27,
+    "paper": [
+      20713828,
+      "6be813b55a85abf15ddde5d4a44fd202265fd302ee97aa161f35c98b304b2630"
+    ],
+    "audio": [
+      47749536,
+      "d104d0b2b9d0dd3b74accbc905878f7b62be0be5956c33309e9902566c9a52a3"
+    ],
+    "transcript": [
+      6449495,
+      "e89a52d188ccf3be716c7d600c1ee34f6b880eb01a19952b2c86320f4ec33632"
+    ],
+    "notes": [
+      247783,
+      "195d8ab63932a66c0e6612ec432bc51d5109cfce3f40e885f12a5d4bc9123500"
+    ]
+  },
+  "2024-12": {
+    "first": 2,
+    "last": 27,
+    "paper": [
+      20326000,
+      "d02867b58dc6875460a50282195a8b32ecb12501dffea1e89863089caf933a8f"
+    ],
+    "audio": [
+      74051999,
+      "32ed3fca9cd3566bb1a5aed33c2e815d685bbb5219d229c7d6911090ae4fe33a"
+    ],
+    "transcript": [
+      2179930,
+      "b35eca8a43b51ba0ed65f6dda8c4fcb62bf8d6d9da80aeb2099b9a5d8d86e631"
+    ],
+    "notes": [
+      1624073,
+      "d5d70af8a89176dd6e6061de9fd425265402da5273b5bfaa03da6103d88b36eb"
+    ]
+  },
+  "2025-07": {
+    "first": 2,
+    "last": 46,
+    "paper": [
+      17132059,
+      "d71552a6cb3ba8a18bdcbacc7ec66d8790bb9c6da8a8e1a4832fe07f4f3e490f"
+    ],
+    "audio": [
+      66629849,
+      "004eda6c461d77d7b1d504053e02c194b68bdc34089c92a8b717e92c926b6095"
+    ],
+    "transcript": [
+      2036763,
+      "af2e17ccb10c597237957b206c29efc6654fbd28b2d55b8fb9d9af7c32ffcb3d"
+    ],
+    "notes": [
+      1253916,
+      "359bdc5f47b8b7b5162647f090908edf62da5006f903f0493669c56b915e297d"
+    ]
+  },
+  "2025-12": {
+    "first": 2,
+    "last": 44,
+    "paper": [
+      7731137,
+      "f2ec10b31ada221789efd2a414f8aa095e145c5573542f106e41e567d2e1585d"
+    ],
+    "audio": [
+      68328853,
+      "4d7239345bb8a89a3c7e9b79a65fbbc5204d4266ea99aeecf24abeb5ef9d3f91"
+    ],
+    "transcript": [
+      837552,
+      "1f55033673a6d983c0e693bf589edd12538771c4adafcd26211bde27bb68076d"
+    ],
+    "notes": [
+      201744,
+      "98b7eb61a3d926f49bc9e452b05428367bf235a341134fc8ceacbd24d2e345cc"
+    ]
+  },
+  "2026-07": {
+    "first": 1,
+    "last": 26,
+    "paper": [
+      5938229,
+      "b84209ff5415f2007b3b308dc36b446b67d7d645a4205a3244a27ce5f8ea0476"
+    ],
+    "audio": [
+      20877482,
+      "4281a6026cde9730aba16e7844d00e29f73f20ceef511525a9f4a98cf9029fce"
+    ],
+    "transcript": [
+      570739,
+      "f77797121ed365af9a261506974440ebfb49ebd1e9afe1c6cb6e33afab6209a2"
+    ]
+  },
+  "2026-12": {
+    "first": 2,
+    "last": 57,
+    "paper": [
+      11508341,
+      "364f9a03b9d73e18ee368b8dba08a4c2b2902445f125e5735396ff283dce8222"
+    ]
+  }
+}

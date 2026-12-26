@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1f5f4a" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <title>历年真题练习 · JLPT N1</title>
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="practice.css" />
+</head>
+<body class="practice">
+  <header class="masthead">
+    <div class="wrap line">
+      <a class="wordmark" href="#papers"><img src="favicon.svg" width="35" height="35" alt="N1">真题练习</a>
+      <nav class="line" aria-label="主导航">
+        <a href="#papers" id="back" hidden>选卷</a>
+        <a href="index.html">云端错题本</a>
+        <button class="theme-toggle btn" id="themeToggle" type="button" aria-label="切换昼夜模式" aria-pressed="false"><span class="theme-toggle-icon" data-theme-icon aria-hidden="true"></span></button>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap" id="storageWarning" role="alert" hidden>无法保存到此浏览器。关闭或刷新页面后，本次进度可能丢失。</div>
+  <main class="wrap" id="main">
+    <section id="catalog">
+      <div class="line intro">
+        <div><h1>历年真题</h1><p class="muted" id="summary">正在读取试卷…</p></div>
+        <button class="text-button" id="attach">选择本机资料夹</button>
+        <input type="file" webkitdirectory multiple hidden id="folder" aria-label="本机试卷资料夹">
+      </div>
+      <div class="catalog-layout">
+        <div id="years" aria-label="选择考试年月"></div>
+        <section class="card setup" id="setup" aria-label="答题设置"></section>
+      </div>
+      <p class="foot">2020 年 7 月停考。试题及参考答案按本机资料整理，部分题目为回忆版。进度仅保存在当前浏览器。</p>
+    </section>
+    <section id="desk" hidden>
+      <div class="line desk-top">
+        <div><h1 id="deskTitle"></h1><p class="muted" id="mode"></p></div>
+        <div class="tools">
+          <button class="btn" id="openSheet">答题卡</button>
+          <button class="btn primary" id="finish">交卷</button>
+        </div>
+      </div>
+      <div class="study-layout">
+        <section class="reader card" aria-label="试题材料">
+          <div class="line reader-tools">
+            <button id="pageLabel" class="text-button" data-action="pages" aria-label="手动翻页"></button>
+            <div class="tools">
+              <button class="text-button" id="changeView" hidden>原卷</button>
+              <button id="zoomOut" aria-label="缩小试卷">−</button>
+              <button id="fit" aria-label="恢复原始宽度">100%</button>
+              <button id="zoomIn" aria-label="放大试卷">＋</button>
+            </div>
+          </div>
+          <div id="attachAudio" hidden>
+            <span>听力原文练习</span>
+            <button id="addAudio" class="text-button">载入本机录音</button>
+            <input type="file" id="audioFile" accept="audio/*,video/mp4" hidden>
+          </div>
+          <div id="sound" hidden>
+            <audio id="player" preload="metadata" controls aria-label="听力录音"></audio>
+            <p id="soundError" hidden role="alert">无法播放音频，请检查本机资料。</p>
+          </div>
+          <div id="viewport" tabindex="0" aria-label="试卷，可滚动和放大">
+            <div id="typeset" lang="ja" hidden></div>
+            <div id="pages"></div>
+          </div>
+        </section>
+        <aside class="card answers" aria-label="作答区">
+          <div id="controls"></div>
+          <div id="quick"></div>
+        </aside>
+      </div>
+    </section>
+    <section id="report" hidden></section>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="line dialog-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="关闭">×</button></div>
+    <div id="modalBody"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="theme.js"></script>
+  <script type="module" src="js/practice/app.js"></script>
+</body>
+</html>

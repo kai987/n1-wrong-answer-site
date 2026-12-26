@@ -228,3 +228,11 @@ html[data-theme="dark"] .toast{background:#e8edf2;color:#15191d}
 @media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.row{grid-template-columns:64px 1fr}.row-actions{grid-column:1/-1}.search{min-width:0;width:100%}.question-card{padding:16px}.stem{font-size:17px}.reading-passage{padding:15px}.reading-passage-body{font-size:16px;line-height:1.9}.option{grid-template-columns:30px 1fr}.theme-toggle-icon,.theme-toggle-icon svg{width:20px;height:20px}.option-analysis-head{flex-direction:column;gap:6px}.option-edit-detailed{grid-template-columns:34px 1fr}}
 @media(max-width:420px){.top-actions{grid-template-columns:1fr}.top-actions .theme-toggle{width:40px}}
 @media(prefers-reduced-motion:reduce){body,.btn,.control,.option,.toast{transition:none}}
+
+/* Practice entry */
+.paper-entry,.paper-entry-link{text-decoration:none}
+.paper-entry-link{font-weight:750;color:var(--accent)}
+.paper-entry-link:hover{text-decoration:underline}
+.paper-entry{display:inline-flex;align-items:center;gap:18px;margin-top:18px}
+.btn.primary:hover{background:var(--accent)}
+html[data-theme="dark"] .btn.primary:hover{background:var(--accent)}
