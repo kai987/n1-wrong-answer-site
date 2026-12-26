@@ -28,14 +28,18 @@
     <section id="catalog">
       <div class="line intro">
         <div><h1>历年真题</h1><p class="muted" id="summary">正在读取试卷…</p></div>
-        <button class="text-button" id="attach">选择本机资料夹</button>
+        <div class="tools">
+          <button class="text-button" id="unlock" hidden>解锁真题</button>
+          <button class="text-button" id="attach">选择本机资料夹</button>
+        </div>
         <input type="file" webkitdirectory multiple hidden id="folder" aria-label="本机试卷资料夹">
       </div>
+      <p id="keyStatus" class="alert" role="status" hidden></p>
       <div class="catalog-layout">
         <div id="years" aria-label="选择考试年月"></div>
         <section class="card setup" id="setup" aria-label="答题设置"></section>
       </div>
-      <p class="foot">2020 年 7 月停考。试题及参考答案按本机资料整理，部分题目为回忆版。进度仅保存在当前浏览器。</p>
+      <p class="foot">2020 年 7 月停考。试题及参考答案按学习资料整理，部分题目为回忆版。进度仅保存在当前浏览器。</p>
     </section>
     <section id="desk" hidden>
       <div class="line desk-top">
@@ -62,8 +66,9 @@
             <input type="file" id="audioFile" accept="audio/*,video/mp4" hidden>
           </div>
           <div id="sound" hidden>
+            <p id="audioLoading" role="status" hidden>正在加载本场听力…</p>
             <audio id="player" preload="metadata" controls aria-label="听力录音"></audio>
-            <p id="soundError" hidden role="alert">无法播放音频，请检查本机资料。</p>
+            <p id="soundError" hidden role="alert">无法播放音频，请检查网络或本机资料。<button class="text-button" id="audioRetry">重新加载</button></p>
           </div>
           <div id="viewport" tabindex="0" aria-label="试卷，可滚动和放大">
             <div id="typeset" lang="ja" hidden></div>

@@ -37,6 +37,22 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Stage website and verified encrypted media
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p public-site/media-v1
+          cp -R index.html practice.html favicon.svg styles.css practice.css theme-init.js theme.js config.js js public-site/
+          archives="$RUNNER_TEMP/paper-archives"
+          mkdir -p "$archives"
+          gh release download paper-media-v1 --pattern '*.tar' --dir "$archives"
+          (cd "$archives" && sha256sum --strict --check "$GITHUB_WORKSPACE/scripts/paper-assets.sha256")
+          while read -r digest archive; do
+            tar -xf "$archives/$archive" -C public-site/media-v1 --no-same-owner
+          done < scripts/paper-assets.sha256
+          node scripts/check-published-media.mjs public-site/media-v1
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -45,7 +61,7 @@ jobs:
       - name: Upload static site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: public-site
 
       - name: Deploy to GitHub Pages
         id: deployment

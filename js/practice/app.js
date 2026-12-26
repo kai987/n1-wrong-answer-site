@@ -2,7 +2,8 @@ import { SEED_QUESTIONS } from '../data/seed-data.js';
 import { DECEMBER_NOTES } from '../data/notes-2026-12.js';
 import { toast } from '../utils.js';
 import { exams, scopes, newAttempt, stats, choose } from './model.js';
-import { attachDirectory, findLocalPapers, hasPaper, readCards } from './media.js';
+import { forgetKey, restoreKey, takeCode, unlock, unlocked } from './vault.js';
+import { attachDirectory, findLocalPapers, hasPaper, readCards, privateUrl } from './media.js';
 import { settings, yearList, modeHint, controls, grid, report } from './view.js';
 import { showMaterial, stopReader, turnPage } from './reader.js';
 import { load, write, lastSelection } from './storage.js';
@@ -38,6 +39,8 @@ function progress(paper) {
 }
 
 function setup() {
+  $('unlock').hidden = !unlocked() && exams.every(hasPaper);
+  $('unlock').textContent = unlocked() ? '已解锁 · 锁定' : '解锁真题';
   $('years').innerHTML = yearList(exam, progress);
   $('setup').innerHTML = settings(exam, scope, i => load(exam, i).a, instant, load(exam, scope, true).a);
   write('selection', { id: exam.id, scope });
@@ -200,6 +203,7 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   const data = button.dataset;
+  if (data.doc) return void downloadMaterial(button);
   if (data.paper) {
     exam = exams.find(e => e.id === data.paper);
     setup();
@@ -253,7 +257,68 @@ function route() {
   start(Boolean(match[3]));
 }
 
-window.addEventListener('hashchange', route);
-await findLocalPapers();
-await Promise.all(exams.map(readCards));
+async function downloadMaterial(button) {
+  if (!session || !['notes.pdf','transcript.pdf'].includes(button.dataset.doc)) return;
+  const label = button.textContent;
+  const id = exam.id;
+  button.disabled = true;
+  button.textContent = '正在加载…';
+  try {
+    const link = document.createElement('a');
+    link.download = id + '-' + button.dataset.doc;
+    link.href = await privateUrl(id, button.dataset.doc, 'application/pdf');
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  } catch {
+    toast('下载失败，请检查网络后重试。');
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
+  }
+}
+
+function status(message) {
+  $('keyStatus').textContent = message;
+  $('keyStatus').hidden = !message;
+}
+
+async function activate(code) {
+  status('正在验证个人链接…');
+  try {
+    const saved = await unlock(code);
+    status(saved ? '' : '本次已解锁。浏览器未能保存访问权限，下次请再次扫码。');
+    await Promise.all(exams.map(readCards));
+  } catch {
+    status('无法解锁，请检查网络和个人链接后重试。');
+  }
+}
+
+$('unlock').onclick = () => {
+  if (unlocked()) {
+    dialog('锁定此浏览器', '<p>将清除此浏览器保存的真题访问权限，保留答题进度。下次需重新扫码。</p><button class="btn primary" id="lock">确认锁定</button>');
+    $('lock').onclick = async () => {
+      try { await forgetKey(); location.reload(); }
+      catch { toast('无法清除权限，请检查浏览器存储设置。'); }
+    };
+  } else {
+    dialog('解锁真题', '<p>用手机相机扫描个人二维码，或在这里粘贴完整的个人链接。只在自己的设备上解锁。</p><input class="control" id="code" type="password" autocomplete="off" aria-label="个人链接"><button class="btn primary launch" id="apply">解锁</button>');
+    $('apply').onclick = async () => {
+      const code = $('code').value;
+      $('code').value = '';
+      modal.close();
+      await activate(code);
+      setup();
+    };
+  }
+};
+
+const incoming = takeCode();
+await Promise.all([findLocalPapers(), restoreKey()]);
+if (incoming) await activate(incoming);
+else await Promise.all(exams.map(readCards));
+window.addEventListener('hashchange', async () => {
+  const code = takeCode();
+  if (code) await activate(code);
+  route();
+});
 route();

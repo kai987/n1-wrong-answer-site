@@ -1,2 +1,5 @@
 papers-local/
 .DS_Store
+
+supabase/.temp/
+public-site/

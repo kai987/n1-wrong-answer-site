@@ -1,4 +1,5 @@
-import { hasPaper, media, getCard } from './media.js';
+import { unlocked } from './vault.js';
+import { hasPaper, media, getCard, privateUrl } from './media.js';
 import { scopes, verdict } from './model.js';
 import { esc } from '../utils.js';
 
@@ -14,6 +15,42 @@ let current;
 let lastGroup;
 let manualPage;
 let lastSaved = 0;
+let pageRequest;
+const pageUrls = new Set();
+
+function releasePages() {
+  pageRequest?.abort();
+  for (const url of pageUrls) URL.revokeObjectURL(url);
+  pageUrls.clear();
+}
+
+async function loadPage(image, exam, number, signal) {
+  const name = number + '.png';
+  const local = media(exam.id, name);
+  const retry = () => {
+    if (signal.aborted) return;
+    const button = document.createElement('button');
+    button.className = 'btn reload-page';
+    button.textContent = `第 ${number} 页加载失败，点击重试`;
+    button.onclick = () => {
+      button.replaceWith(image);
+      loadPage(image, exam, number, signal);
+    };
+    image.replaceWith(button);
+  };
+  image.onerror = retry;
+  try {
+    if (local) image.src = local;
+    else {
+      const url = await privateUrl(exam.id, name, 'image/png', signal);
+      if (signal.aborted) return URL.revokeObjectURL(url);
+      pageUrls.add(url);
+      image.src = url;
+    }
+  } catch {
+    retry();
+  }
+}
 
 function resize(n) {
   zoom = Math.max(100, Math.min(225, n));
@@ -38,6 +75,9 @@ function remember(force) {
 
 export function stopReader() {
   remember(true);
+  releasePages();
+  current?.controller?.abort();
+  if (current?.url) URL.revokeObjectURL(current.url);
   current = null;
   player.pause();
   player.removeAttribute('src');
@@ -76,20 +116,22 @@ function displayPages(exam, q) {
   lastGroup = manualPage || q.pages;
   $('viewport').scrollTo(0, 0);
   if (zoom > 100) $('viewport').scrollLeft = $('viewport').clientWidth * zoom * 0.00085;
+  releasePages();
+  pageRequest = new AbortController();
   pages.replaceChildren();
   if (!hasPaper(exam)) {
     const text = document.createElement('p');
     text.className = 'alert';
-    text.textContent = '答题卡模式。请对照 ' + exam.title + ' 的试卷作答，或返回选卷页选择本机资料夹。';
+    text.textContent = '答题卡模式。请对照 ' + exam.title + ' 的试卷作答，或返回选卷页解锁真题或选择本机资料夹。';
     pages.append(text);
     return;
   }
   for (const number of group) {
     const image = document.createElement('img');
-    image.src = media(exam.id, number + '.png');
-    image.alt = `${exam.title} N1 试卷第 ${number} 页`;
-    image.onerror = () => { image.alt += '加载失败，请重新选择资料夹。'; };
+    image.alt = '正在加载试卷…';
+    image.onload = () => { image.alt = `${exam.title} N1 试卷第 ${number} 页`; };
     pages.append(image);
+    void loadPage(image, exam, number, pageRequest.signal);
   }
 }
 
@@ -108,6 +150,7 @@ function showQuestion(exam, q, a) {
     displayPages(exam, q);
     return;
   }
+  releasePages();
   lastGroup = null;
   $('pageLabel').textContent = scopes[q.section] + '　·　单题';
   const hint = ['下線部の読み方を選んでください。','（　）に入る言葉を選んでください。','下線部に最も近い意味を選んでください。',
@@ -136,20 +179,50 @@ $('changeView').onclick = () => {
   showQuestion(...active);
 };
 
+async function loadRecording(target) {
+  target.controller?.abort();
+  const controller = new AbortController();
+  target.controller = controller;
+  $('audioLoading').hidden = false;
+  $('soundError').hidden = true;
+  player.hidden = true;
+  try {
+    const url = await privateUrl(target.exam.id, 'listening.mp3', 'audio/mpeg', controller.signal);
+    if (target !== current || controller.signal.aborted) return URL.revokeObjectURL(url);
+    if (target.url) URL.revokeObjectURL(target.url);
+    target.url = url;
+    player.src = url;
+    player.hidden = false;
+  } catch {
+    if (!controller.signal.aborted) $('soundError').hidden = false;
+  } finally {
+    if (!controller.signal.aborted) $('audioLoading').hidden = true;
+  }
+}
+
+$('audioRetry').onclick = () => {
+  if (current?.remote) void loadRecording(current);
+  else { $('soundError').hidden = true; player.load(); }
+};
+
 export function showMaterial(exam, q, a, save) {
   if (active?.[1] !== q) manualPage = null;
   active = [exam, q, a];
   showQuestion(exam, q, a);
   $('attachAudio').hidden = !(q.audio && exam.transcriptOnly);
   const src = q.audio && (exam.transcriptOnly ? extraAudio : media(exam.id, 'listening.mp3'));
-  $('sound').hidden = !q.audio || !src;
+  const remote = q.audio && !exam.transcriptOnly && !src && unlocked();
+  $('sound').hidden = !q.audio || (!src && !remote);
   if (!q.audio) {
     player.pause();
     return;
   }
   if (current?.a === a) return;
-  current = { a, save };
+  current = { a, save, exam, remote };
+  $('audioLoading').hidden = true;
+  player.hidden = false;
   lastSaved = a.audioTime;
   $('soundError').hidden = true;
   if (src) player.src = src;
+  else if (remote) void loadRecording(current);
 }

@@ -1,4 +1,6 @@
-// Materials stay local. Remote static sites can use a folder picked for this tab.
+import { fetchPrivate, unlocked } from './vault.js';
+
+// Prefer locally installed files, then a selected folder, then the private Pages collection.
 const files = new Map();
 const urls = new Map();
 const installed = new Map();
@@ -27,7 +29,7 @@ export function attachDirectory(selection) {
 }
 
 export function hasPaper(exam) {
-  return installed.has(exam.id) || (
+  return installed.has(exam.id) || unlocked() || (
     (exam.transcriptOnly || files.has(exam.id + '/listening.mp3')) &&
     exam.questions.every(q => q.pages.every(p => files.has(exam.id + '/' + p + '.png')))
   );
@@ -41,13 +43,21 @@ export function media(id, name) {
   return urls.get(key);
 }
 
+export async function privateUrl(id, name, type, signal) {
+  const bytes = await fetchPrivate(id + '/' + name, signal);
+  if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+  return URL.createObjectURL(new Blob([bytes], { type }));
+}
+
 const cards = new Map();
 
 export async function readCards(exam) {
   const file = files.get(exam.id + '/cards.json');
-  if (!installed.get(exam.id)?.cards && !file) return;
+  const hosted = unlocked() && exam.id === '2026-12' && !installed.get(exam.id)?.cards && !file;
+  if (!hosted && !installed.get(exam.id)?.cards && !file) return;
   try {
-    const data = file ? JSON.parse(await file.text()) : await (await fetch(media(exam.id, 'cards.json'))).json();
+    const data = hosted ? JSON.parse(new TextDecoder().decode(await fetchPrivate(exam.id + '/cards.json')))
+      : file ? JSON.parse(await file.text()) : await (await fetch(media(exam.id, 'cards.json'))).json();
     for (const q of exam.questions) {
       const card = data[q.id];
       if (typeof card?.stem === 'string' && Array.isArray(card.options) &&

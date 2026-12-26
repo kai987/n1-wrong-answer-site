@@ -209,3 +209,10 @@ html[data-theme=dark] #pages img{filter:invert(.9) hue-rotate(180deg)}
   #typeset h3{font-size:17px;line-height:1.65}
   #typeset button{padding:7px 10px}
 }
+#pages img:not([src]){min-height:4rem;color:var(--muted);padding:1rem}
+.reload-page{display:block;margin:24px auto}
+#audioLoading{font-size:13px;color:var(--muted);padding-block:10px}
+#soundError{margin:0}
+#code{width:100%;font-size:16px}
+#catalog .tools{gap:4px}
+@media(max-width:740px){#catalog .tools{gap:13px}}
