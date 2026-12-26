@@ -92,6 +92,7 @@ player.onloadedmetadata = () => {
 };
 player.onerror = () => { $('soundError').hidden = false; };
 window.addEventListener('pagehide', () => remember(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) remember(true); });
 
 $('addAudio').onclick = () => $('audioFile').click();
 $('audioFile').onchange = event => {

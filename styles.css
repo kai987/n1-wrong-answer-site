@@ -236,3 +236,9 @@ html[data-theme="dark"] .toast{background:#e8edf2;color:#15191d}
 .paper-entry{display:inline-flex;align-items:center;gap:18px;margin-top:18px}
 .btn.primary:hover{background:var(--accent)}
 html[data-theme="dark"] .btn.primary:hover{background:var(--accent)}
+.review-paper{margin-block:16px;min-width:0}
+.review-paper audio{width:100%;display:block;margin-bottom:12px}
+.review-paper [lang=ja]{font-size:1.15rem;line-height:1.9}
+.review-pages{max-height:55dvh;overflow:auto;border-radius:10px}
+.review-pages img{display:block;width:100%;min-width:660px}
+#reviewMain,.question-card,.review-paper{min-width:0}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <!-- WebKit adds text-overflow:inherit to native select controls. Allow only that exact style attribute. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-3oFxofzq3N//6J8H86e9ul4WT2OkJrtonB66gn/TLJw='; connect-src 'self' https://flpmblfscgcbrprwwckz.supabase.co wss://flpmblfscgcbrprwwckz.supabase.co; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-3oFxofzq3N//6J8H86e9ul4WT2OkJrtonB66gn/TLJw='; connect-src 'self' https://flpmblfscgcbrprwwckz.supabase.co wss://flpmblfscgcbrprwwckz.supabase.co; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; media-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#1f5f4a" />
@@ -18,7 +18,7 @@
     <div>
       <p class="eyebrow">Cloud Sync</p>
       <h1>JLPT N1 错题复习</h1>
-      <p class="auth-copy">登录后可跨设备同步错题、解析和复习进度。历年真题可直接练习，答题进度保存在本机。</p>
+      <p class="auth-copy">登录后可在手机和电脑间续答真题，已判分的错题会自动加入错题本。未登录时进度保存在本机。</p>
       <a href="practice.html" class="btn primary paper-entry">历年真题练习 <span aria-hidden="true">→</span></a>
     </div>
     <form id="authForm" class="auth-form">
@@ -73,7 +73,7 @@
     </div>
     <div class="filters">
       <select class="control" id="sourceFilter" aria-label="试卷来源筛选"><option value="all">全部来源</option></select>
-      <select class="control" id="categoryFilter" aria-label="分类筛选"><option value="all">全部分类</option><option value="文字・語彙">文字・語彙</option><option value="文法">文法</option><option value="読解">読解</option></select>
+      <select class="control" id="categoryFilter" aria-label="分类筛选"><option value="all">全部分类</option><option value="文字・語彙">文字・語彙</option><option value="文法">文法</option><option value="読解">読解</option><option value="聴解">聴解</option></select>
       <input class="control search" id="searchInput" type="search" placeholder="搜索来源、题号、单词、语法…">
     </div>
   </div>
@@ -88,12 +88,12 @@
           <input type="hidden" id="editId">
           <div class="field"><label>试卷来源</label><input class="control" id="qSourceExam" required placeholder="例如 2025-12" inputmode="numeric"></div>
           <div class="field"><label>题号</label><input class="control" id="qNumber" required placeholder="例如 27"></div>
-          <div class="field"><label>分类</label><select class="control" id="qCategory"><option>文字・語彙</option><option>文法</option><option>読解</option></select></div>
+          <div class="field"><label>分类</label><select class="control" id="qCategory"><option>文字・語彙</option><option>文法</option><option>読解</option><option value="聴解">聴解</option></select></div>
           <div class="field"><label>题型</label><input class="control" id="qSubtype" placeholder="例如 文法选择 / 短文 / 長文"></div>
           <div class="field is-hidden" id="readingPassageField"><label for="qPassage">读解文章正文</label><textarea class="control reading-passage-input" id="qPassage" placeholder="读解题请粘贴完整文章原文"></textarea><p class="note">读解题必须包含文章正文；原来的摘要/要点请放在下方补充材料中。</p></div>
           <div class="field"><label>题目 / 问题</label><textarea class="control" id="qStem" required></textarea></div>
           <div class="field"><label>上下文 / 文章摘要 / 补充材料（可选）</label><textarea class="control" id="qContext"></textarea></div>
-          <div class="field"><label>四个选项与逐项解释</label><div id="optionEditor"></div></div>
+          <div class="field"><label>选项与逐项解释</label><div id="optionEditor"></div></div>
           <div class="field"><label>你当时选错的选项</label><select class="control" id="qUserAnswer"><option value="1">①</option><option value="2">②</option><option value="3">③</option><option value="4">④</option></select></div>
           <div class="field"><label>正确选项</label><select class="control" id="qCorrectAnswer"><option value="1">①</option><option value="2">②</option><option value="3">③</option><option value="4">④</option></select></div>
           <div class="field"><label>正确选项解说</label><textarea class="control" id="qExplanation" required></textarea></div>

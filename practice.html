@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4; style-src 'self'; connect-src 'self' https://flpmblfscgcbrprwwckz.supabase.co; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#1f5f4a" />
@@ -18,11 +18,16 @@
       <a class="wordmark" href="#papers"><img src="favicon.svg" width="35" height="35" alt="N1">真题练习</a>
       <nav class="line" aria-label="主导航">
         <a href="#papers" id="back" hidden>选卷</a>
-        <a href="index.html">云端错题本</a>
+        <a href="index.html" id="notebook">云端错题本</a>
         <button class="theme-toggle btn" id="themeToggle" type="button" aria-label="切换昼夜模式" aria-pressed="false"><span class="theme-toggle-icon" data-theme-icon aria-hidden="true"></span></button>
       </nav>
     </div>
   </header>
+  <div class="wrap sync-strip">
+    <span class="muted" id="cloudState" role="status">正在读取进度…</span>
+    <a href="index.html?practice" id="loginSync" hidden>登录同步进度与错题</a>
+    <button class="text-button" id="syncNow" hidden>重试</button>
+  </div>
   <div class="wrap" id="storageWarning" role="alert" hidden>无法保存到此浏览器。关闭或刷新页面后，本次进度可能丢失。</div>
   <main class="wrap" id="main">
     <section id="catalog">
@@ -35,11 +40,15 @@
         <input type="file" webkitdirectory multiple hidden id="folder" aria-label="本机试卷资料夹">
       </div>
       <p id="keyStatus" class="alert" role="status" hidden></p>
+      <div class="tools continue-tools">
+        <a id="resume" hidden></a>
+        <button class="text-button" id="importGuest" hidden></button>
+      </div>
       <div class="catalog-layout">
         <div id="years" aria-label="选择考试年月"></div>
         <section class="card setup" id="setup" aria-label="答题设置"></section>
       </div>
-      <p class="foot">2020 年 7 月停考。试题及参考答案按学习资料整理，部分题目为回忆版。进度仅保存在当前浏览器。</p>
+      <p class="foot">2020 年 7 月停考。试题及参考答案按学习资料整理，部分题目为回忆版。同一账号可在手机和电脑间续答。每台设备需单独解锁原卷。</p>
     </section>
     <p class="muted intro" id="loading" role="status" hidden>正在打开试卷…</p>
     <section id="desk" hidden>
@@ -88,7 +97,19 @@
     <div class="line dialog-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="关闭">×</button></div>
     <div id="modalBody"></div>
   </dialog>
+  <dialog id="chooseProgress" aria-labelledby="conflictTitle">
+    <h2 id="conflictTitle"></h2>
+    <p>另一台设备也更新了这份练习。选择要保留的进度，另一份将被替换。已收录的错题不会删除。</p>
+    <p id="remoteSummary"></p>
+    <p id="localSummary"></p>
+    <div class="tools">
+      <button class="btn primary" id="useRemote">使用云端进度</button>
+      <button class="btn" id="useLocal">保留本机进度</button>
+      <button class="text-button" id="decideLater">稍后再选</button>
+    </div>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="config.js"></script>
   <script src="theme.js"></script>
   <script type="module" src="js/practice/app.js"></script>
 </body>

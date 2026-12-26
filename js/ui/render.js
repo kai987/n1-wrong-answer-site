@@ -1,8 +1,11 @@
+import { questionLabel } from '../practice/mistakes.js';
+import { closePaper, openPaper, paperPlaceholder } from './paper-review.js';
 import { esc, optLabel } from '../utils.js';
 import { buildDueQueue, filterQuestions, isDue, todayString } from '../review.js';
 import { getOptionExplanations } from '../questions.js';
 
 export function clearDashboard() {
+  closePaper();
   switchTab('review');
   for (const id of ['stats', 'reviewMain', 'queue', 'questionList']) {
     document.getElementById(id).replaceChildren();
@@ -56,7 +59,7 @@ function optionAnalysisHtml(question) {
   const explanations = getOptionExplanations(question);
   return `
     <section class="option-analysis-section">
-      <h3>四个选项逐项解析</h3>
+      <h3>选项逐项解析</h3>
       <div class="option-analysis-grid">
         ${question.options.map((option, index) => {
           const number = index + 1;
@@ -83,6 +86,8 @@ function optionAnalysisHtml(question) {
 }
 
 function preQuestionMaterialHtml(question) {
+  const paper = paperPlaceholder(question);
+  if (paper && !question.passage) return paper;
   if (question.category === '読解') {
     if (question.passage) {
       return `<section class="reading-passage">
@@ -104,6 +109,7 @@ function readingSummaryHtml(question) {
 }
 
 export function renderReview({ state, items, filters, onReviewResult, onEdit }) {
+  closePaper();
   const queue = buildDueQueue(items, filters, todayString(), state.currentId);
   const main = document.getElementById('reviewMain');
   const queueElement = document.getElementById('queue');
@@ -121,7 +127,7 @@ export function renderReview({ state, items, filters, onReviewResult, onEdit }) 
     <div class="meta">
       <span class="pill warn">${esc(question.sourceExam)}</span>
       <span class="pill accent">${esc(question.category)}</span>
-      <span class="pill">Q${question.number}</span>
+      <span class="pill">${esc(questionLabel(question))}</span>
       <span class="pill">${esc(question.subtype || '')}</span>
       ${question.sourceNote ? `<span class="pill warn">${esc(question.sourceNote)}</span>` : ''}
       <span class="pill">PDF p.${esc(question.page || '—')}</span>
@@ -153,6 +159,7 @@ export function renderReview({ state, items, filters, onReviewResult, onEdit }) 
     </div>
   </article>`;
 
+  void openPaper(question, main);
   main.querySelectorAll('.option').forEach(button => {
     button.addEventListener('click', () => {
       main.querySelectorAll('.option').forEach(item => item.classList.remove('is-selected'));
@@ -183,7 +190,7 @@ export function renderReview({ state, items, filters, onReviewResult, onEdit }) 
 
   queueElement.innerHTML = queue.slice(0, 12).map(item => `
     <button type="button" class="qitem" data-id="${item.id}">
-      <span><strong>${esc(item.sourceExam)} · Q${item.number}</strong><br><span class="muted">${esc(item.category)}</span></span>
+      <span><strong>${esc(item.sourceExam)} · ${esc(questionLabel(item))}</strong><br><span class="muted">${esc(item.category)}</span></span>
       <span class="muted">${item.nextReview || '今天'}</span>
     </button>`).join('');
 
@@ -216,7 +223,7 @@ export function renderList({ items, filters, onReview, onEdit, onDelete }) {
   }
 
   list.innerHTML = scoped.map(question => `<div class="row">
-    <div><div class="qid">Q${question.number}</div><div class="mini">${esc(question.sourceExam)}</div><div class="mini">${esc(question.category)}</div></div>
+    <div><div class="qid">${esc(questionLabel(question))}</div><div class="mini">${esc(question.sourceExam)}</div><div class="mini">${esc(question.category)}</div></div>
     <div class="row-main">
       <div class="stem-mini">${esc(question.stem)}</div>
       <div class="mini"><span class="status-dot ${question.mastered ? 'good' : isDue(question, today) ? 'due' : ''}"></span>${question.mastered ? '已掌握' : isDue(question, today) ? '到期复习' : `下次 ${question.nextReview}`} · 你选 ${optLabel(question.userAnswer)} → 正确 ${optLabel(question.correctAnswer)}</div>
@@ -231,6 +238,7 @@ export function renderList({ items, filters, onReview, onEdit, onDelete }) {
 }
 
 export function switchTab(tab) {
+  if (tab !== 'review') closePaper();
   document.querySelectorAll('.tab').forEach(button => {
     const active = button.dataset.tab === tab;
     button.classList.toggle('active', active);

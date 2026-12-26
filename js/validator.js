@@ -48,7 +48,8 @@ export function normalizeImportItem(raw, index = 0) {
   const category = text(raw.category, `${label}分类`, { required: true, max: 20 });
   if (!CATEGORIES.has(category)) throw new Error(`${label}分类无效`);
 
-  if (!Array.isArray(raw.options) || raw.options.length !== 4) {
+  const count = category === '聴解' && raw.options?.length === 3 ? 3 : 4;
+  if (!Array.isArray(raw.options) || raw.options.length !== count) {
     throw new Error(`${label}必须正好包含 4 个选项`);
   }
   const options = raw.options.map((value, optionIndex) =>
@@ -58,8 +59,8 @@ export function normalizeImportItem(raw, index = 0) {
   const page = text(String(raw.page ?? ''), `${label}页码`, { max: IMPORT_LIMITS.page });
   if (/[<>]/.test(page)) throw new Error(`${label}页码包含非法字符`);
 
-  const userAnswer = integer(raw.userAnswer ?? raw.user_answer, `${label}错误选项`, 1, 4);
-  const correctAnswer = integer(raw.correctAnswer ?? raw.correct_answer, `${label}正确选项`, 1, 4);
+  const userAnswer = integer(raw.userAnswer ?? raw.user_answer, `${label}错误选项`, 1, count);
+  const correctAnswer = integer(raw.correctAnswer ?? raw.correct_answer, `${label}正确选项`, 1, count);
   const explanation = text(raw.explanation, `${label}正确选项解说`, { required: true, max: IMPORT_LIMITS.explanation });
   const wrongReason = text(raw.wrongReason ?? raw.wrong_reason, `${label}错误选项解说`, { required: true, max: IMPORT_LIMITS.wrongReason });
 
@@ -78,8 +79,8 @@ export function normalizeImportItem(raw, index = 0) {
       wrongReason,
     });
   } else {
-    if (!Array.isArray(rawOptionExplanations) || rawOptionExplanations.length !== 4) {
-      throw new Error(`${label}逐项解释必须正好包含 4 项`);
+    if (!Array.isArray(rawOptionExplanations) || rawOptionExplanations.length !== count) {
+      throw new Error(`${label}逐项解释必须正好包含 ${count} 项`);
     }
     optionExplanations = rawOptionExplanations.map((value, optionIndex) =>
       text(value, `${label}选项 ${optionIndex + 1} 解释`, { max: IMPORT_LIMITS.optionExplanation })

@@ -2,19 +2,20 @@ import { dateOnly, isoToday, normalizeSource } from './utils.js';
 
 export function getOptionExplanations(question) {
   const stored = question?.optionExplanations ?? question?.option_explanations;
-  const result = Array.isArray(stored) && stored.length === 4
+  const count = question?.category === '聴解' && question.options?.length === 3 ? 3 : 4;
+  const result = Array.isArray(stored) && stored.length === count
     ? stored.map(value => String(value ?? '').trim())
-    : ['', '', '', ''];
+    : Array(count).fill('');
 
   const correct = Number(question?.correctAnswer ?? question?.correct_answer);
   const user = Number(question?.userAnswer ?? question?.user_answer);
   const explanation = String(question?.explanation ?? '').trim();
   const wrongReason = String(question?.wrongReason ?? question?.wrong_reason ?? '').trim();
 
-  if (correct >= 1 && correct <= 4 && !result[correct - 1] && explanation) {
+  if (correct >= 1 && correct <= count && !result[correct - 1] && explanation) {
     result[correct - 1] = explanation;
   }
-  if (user >= 1 && user <= 4 && !result[user - 1] && wrongReason) {
+  if (user >= 1 && user <= count && !result[user - 1] && wrongReason) {
     result[user - 1] = wrongReason;
   }
 

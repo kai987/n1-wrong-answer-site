@@ -110,6 +110,7 @@ function openEditor(id = null) {
 }
 
 function acceptQuestions(items) {
+  if (location.search === '?practice') return location.replace('practice.html');
   state.items = items;
   state.initialized = true;
   state.currentId = null;
@@ -123,9 +124,7 @@ function handleReviewResult(question, known) {
       state.items = state.items.map(item => item.id === saved.id ? saved : item);
       if (state.currentId === saved.id) state.currentId = null;
       renderDashboard();
-      toast(known
-        ? `${saved.sourceExam} Q${saved.number}：下次 ${saved.nextReview}`
-        : `${saved.sourceExam} Q${saved.number}：明天再次复习`);
+      toast(known ? '下次复习 ' + saved.nextReview : '明天再次复习');
     },
     () => toast('保存失败'));
 }

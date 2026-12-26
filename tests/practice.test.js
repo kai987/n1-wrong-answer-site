@@ -100,10 +100,12 @@ test('restored progress drops invalid choices and unknown IDs', () => {
   assert.equal(restoreAttempt(a, [first]), null);
 });
 
-test('local materials stay outside version control and practice does not load the cloud client', () => {
+test('local materials stay out of Git and practice restricts API and SDK access', () => {
   const html = readFileSync(new URL('../practice.html', import.meta.url), 'utf8');
   assert.match(readFileSync(new URL('../.gitignore', import.meta.url), 'utf8'), /papers-local\//);
-  assert.doesNotMatch(html, /supabase|unsafe-inline|<iframe/i);
+  assert.doesNotMatch(html, /unsafe-inline|<iframe/i);
+  assert.match(html, /connect-src 'self' https:\/\/flpmblfscgcbrprwwckz\.supabase\.co;/);
+  assert.match(html, /script-src 'self' https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\.112\.4;/);
   assert.match(html, /media-src 'self' blob:/);
   assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /href="practice.html"/);
 });

@@ -1,3 +1,4 @@
+import { questionLabel } from './practice/mistakes.js';
 import { INTERVALS } from './constants.js';
 import { addDaysFrom, dateOnly, isoToday } from './utils.js';
 
@@ -38,7 +39,7 @@ const fold = text => text.normalize('NFKC').toLowerCase();
 function searchText(question) {
   if (!searchIndex.has(question)) {
     const fields = [
-      question.sourceExam, question.number, question.category, question.subtype,
+      question.sourceExam, questionLabel(question), question.category, question.subtype,
       question.passage, question.context, question.stem, question.keyPoint,
       question.explanation, question.wrongReason,
       ...(question.options || []), ...(question.optionExplanations || []),

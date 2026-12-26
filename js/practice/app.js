@@ -6,13 +6,13 @@ import { restoreKey, takeCode, unlocked } from './vault.js';
 import { attachDirectory, findLocalPapers, hasPaper, readCards } from './media.js';
 import { settings, yearList, modeHint, controls, grid, report } from './view.js';
 import { showMaterial, stopReader, turnPage } from './reader.js';
-import { affectsProgress, attemptKey, catalogProgress, lastSelection, load, saveSession, write } from './storage.js';
+import { connectAccount, showContinuation } from './account.js';
+import { affectsProgress, isStale, resetSheet, catalogProgress, lastSelection, load, saveSession, write } from './storage.js';
 
 const $ = id => document.getElementById(id);
 const modal = $('modal');
-const last = lastSelection();
-let exam = exams.find(e => e.id === last.id) || exams[0];
-let scope = Number.isInteger(last.scope) && scopes[last.scope] ? last.scope : 0;
+let exam;
+let scope;
 let instant = false;
 let session;
 let snapshot;
@@ -31,7 +31,7 @@ function leaveStaleSession() {
   session = null;
   modal.close();
   location.replace('#papers');
-  toast('另一窗口已更新进度，请重新打开这套题。');
+  toast('其他设备或窗口已更新进度，请重新打开这套题。');
 }
 
 function save() {
@@ -59,6 +59,7 @@ function renderSettings() {
 
 function setup() {
   snapshot = catalogProgress();
+  showContinuation();
   $('unlock').hidden = !unlocked() && exams.every(hasPaper);
   $('unlock').textContent = unlocked() ? '已解锁 · 锁定' : '解锁真题';
   $('years').innerHTML = yearList(exam, progress);
@@ -75,6 +76,7 @@ function catalog() {
 
 async function start(retry = false) {
   stopReader({ keepMedia: session?.examId === exam.id });
+  write('selection', { id: exam.id, scope });
   const next = load(exam, scope, retry);
   next.examId = exam.id;
   session = next;
@@ -218,8 +220,7 @@ function action(name) {
     case 'confirm-reset':
       modal.close();
       stopReader();
-      if (!session?.retry) write(attemptKey(exam, scope), null);
-      write(attemptKey(exam, scope, true), null);
+      resetSheet(exam, scope, session?.retry);
       if (session?.retry) start(true);
       else if (session) location.hash = 'papers';
       else catalog();
@@ -277,7 +278,7 @@ $('openSheet').onclick = sheet;
 $('finish').onclick = finish;
 $('closeModal').onclick = () => modal.close();
 document.addEventListener('keydown', event => {
-  if ($('desk').hidden || modal.open || event.altKey || event.ctrlKey || event.metaKey ||
+  if ($('desk').hidden || modal.open || $('chooseProgress').open || event.altKey || event.ctrlKey || event.metaKey ||
       event.target.closest('audio, input, select, #viewport')) return;
   if (!event.repeat && /^[1-4]$/.test(event.key)) answer(Number(event.key));
   if (event.key === 'ArrowLeft') jump(session.a.current - 1);
@@ -296,7 +297,13 @@ function route() {
 
 bindAccess(dialog, setup);
 const incoming = takeCode();
-await Promise.all([findLocalPapers(), restoreKey()]);
+await Promise.all([findLocalPapers(), restoreKey(), connectAccount(() => {
+  if (isStale(session)) leaveStaleSession();
+  else if (exam && !session) setup();
+})]);
+const last = lastSelection();
+exam = exams.find(e => e.id === last.id) || exams[0];
+scope = Number.isInteger(last.scope) && scopes[last.scope] ? last.scope : 0;
 if (incoming) await activate(incoming);
 window.addEventListener('storage', event => {
   if (!affectsProgress(event.key, session)) return;
