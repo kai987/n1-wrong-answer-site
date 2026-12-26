@@ -123,6 +123,7 @@ select.control{-webkit-appearance:none;-moz-appearance:none;appearance:none;padd
 .context{background:#f7f8fa;border-left:3px solid #aeb5bd;padding:12px 14px;border-radius:8px;margin:0 0 16px;color:#383d43;white-space:pre-wrap}
 .reading-passage{margin:0 0 18px;padding:18px 20px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2)}
 .reading-passage-title{margin-bottom:10px;font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.04em}
+.reading-summary p{white-space:pre-wrap}
 .reading-passage-body{white-space:pre-wrap;font-size:17px;line-height:2;color:var(--text)}
 .reading-passage-missing{border-style:dashed;background:var(--warn-soft)}
 .reading-passage-missing p{margin:0;color:var(--warn);font-size:14px;line-height:1.7}

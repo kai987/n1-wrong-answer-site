@@ -47,6 +47,7 @@ export function rowToItem(row) {
     mastered: Boolean(row.mastered),
     nextReview: row.next_review_at || dateOnly(isoToday()),
     createdAt: row.created_at,
+    updatedAt: row.updated_at,
   };
 
   item.optionExplanations = getOptionExplanations(item);

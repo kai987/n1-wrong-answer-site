@@ -74,14 +74,11 @@ export async function saveQuestion(question, userId) {
   const sb = requireSupabase();
 
   if (question.id) {
-    const { data, error } = await sb
-      .from('wrong_answers')
-      .update(questionContent(question))
-      .eq('id', question.id)
-      .eq('user_id', userId)
-      .select()
-      .single();
-
+    let update = sb.from('wrong_answers').update(questionContent(question))
+      .eq('id', question.id).eq('user_id', userId);
+    // An editor opened on an incomplete card must not revert a worker update.
+    if (question.updatedAt) update = update.eq('updated_at', question.updatedAt);
+    const { data, error } = await update.select().single();
     if (error) throw error;
     return rowToItem(data);
   }

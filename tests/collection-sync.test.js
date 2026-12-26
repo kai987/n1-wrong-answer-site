@@ -77,3 +77,14 @@ test('late callbacks cannot overwrite a new session and duplicate writes are ign
   await other;
   assert.deepEqual(completed, ['b']);
 });
+
+test('editing a stale practice card cannot overwrite later automatic explanations', async () => {
+  calls.length = 0;
+  const question = { id: 'card', updatedAt: '2026-12-26T10:21:03.342001Z', options: [] };
+  results = [{ error: { code: 'PGRST116' } }];
+  await assert.rejects(saveQuestion(question, 'owner'), e => e.code === 'PGRST116');
+  assert.deepEqual(calls[0].filters, [
+    ['id','card'], ['user_id','owner'], ['updated_at', question.updatedAt],
+  ]);
+  assert.equal(Object.hasOwn(calls[0].patch, 'updated_at'), false);
+});

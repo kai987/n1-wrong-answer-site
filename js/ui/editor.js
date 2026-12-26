@@ -10,7 +10,7 @@ function syncReadingPassageField() {
   if (!category || !field || !passage) return;
 
   const isReading = category.value === '読解';
-  field.classList.toggle('is-hidden', !isReading);
+  field.classList.toggle('is-hidden', !isReading && !passage.value);
   passage.required = isReading && !document.getElementById('qNumber').readOnly;
 }
 

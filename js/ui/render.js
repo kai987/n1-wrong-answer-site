@@ -1,4 +1,4 @@
-import { questionLabel } from '../practice/mistakes.js';
+import { needsMaterial, practiceRef, questionLabel } from '../practice/mistakes.js';
 import { closePaper, openPaper, paperPlaceholder } from './paper-review.js';
 import { esc, optLabel } from '../utils.js';
 import { buildDueQueue, filterQuestions, isDue, todayString } from '../review.js';
@@ -85,10 +85,17 @@ function optionAnalysisHtml(question) {
     </section>`;
 }
 
-function preQuestionMaterialHtml(question) {
-  const paper = paperPlaceholder(question);
-  if (paper && !question.passage) return paper;
-  if (question.category === '読解') {
+export function preQuestionMaterialHtml(question) {
+  const ref = practiceRef(question);
+  if (needsMaterial(question)) return paperPlaceholder(question);
+  if (ref?.q.audio) {
+    if (ref.exam.transcriptOnly && question.context) {
+      return `<details class="reading-passage"><summary>本考期只有听力原文，展开阅读</summary>
+        <div class="reading-passage-body">${esc(question.context)}</div></details>`;
+    }
+    return paperPlaceholder(question);
+  }
+  if (question.category === '読解' || (ref && question.passage)) {
     if (question.passage) {
       return `<section class="reading-passage">
         <div class="reading-passage-title">文章</div>
@@ -103,8 +110,14 @@ function preQuestionMaterialHtml(question) {
   return question.context ? `<div class="context">${esc(question.context)}</div>` : '';
 }
 
-function readingSummaryHtml(question) {
-  if (question.category !== '読解' || !question.context) return '';
+export function readingSummaryHtml(question) {
+  if (!question.context) return '';
+  const ref = practiceRef(question);
+  if (ref?.q.audio) {
+    if (ref.exam.transcriptOnly) return '';
+    return `<div class="ex-block reading-summary"><h4>听力原文</h4><p>${esc(question.context)}</p></div>`;
+  }
+  if (question.category !== '読解' && !(ref && question.passage)) return '';
   return `<div class="ex-block reading-summary"><h4>文章要点 / 现有摘要</h4><p>${esc(question.context)}</p></div>`;
 }
 
@@ -130,6 +143,7 @@ export function renderReview({ state, items, filters, onReviewResult, onEdit }) 
       <span class="pill">${esc(questionLabel(question))}</span>
       <span class="pill">${esc(question.subtype || '')}</span>
       ${question.sourceNote ? `<span class="pill warn">${esc(question.sourceNote)}</span>` : ''}
+      ${needsMaterial(question) ? '<span class="pill warn">原文与详解待补全</span>' : ''}
       <span class="pill">PDF p.${esc(question.page || '—')}</span>
     </div>
     <h2 class="question-title">先重新做一遍，再看解析</h2>
@@ -225,7 +239,7 @@ export function renderList({ items, filters, onReview, onEdit, onDelete }) {
   list.innerHTML = scoped.map(question => `<div class="row">
     <div><div class="qid">${esc(questionLabel(question))}</div><div class="mini">${esc(question.sourceExam)}</div><div class="mini">${esc(question.category)}</div></div>
     <div class="row-main">
-      <div class="stem-mini">${esc(question.stem)}</div>
+      <div class="stem-mini">${needsMaterial(question) ? '待补全 · ' : ''}${esc(question.stem)}</div>
       <div class="mini"><span class="status-dot ${question.mastered ? 'good' : isDue(question, today) ? 'due' : ''}"></span>${question.mastered ? '已掌握' : isDue(question, today) ? '到期复习' : `下次 ${question.nextReview}`} · 你选 ${optLabel(question.userAnswer)} → 正确 ${optLabel(question.correctAnswer)}</div>
     </div>
     <div class="row-actions">

@@ -152,7 +152,7 @@ function handleEditorSubmit(event) {
     state.activeTab = 'all';
     switchTab('all');
     renderDashboard({ refreshSources: true });
-  }, error => toast(isDuplicateError(error) ? '同一来源中题号不能重复' : '保存失败'));
+  }, error => toast(isDuplicateError(error) ? '题号重复' : '保存失败，请刷新后重试'));
 }
 
 // Once a bulk RPC commits, a failed follow-up read must not be described as a rollback.

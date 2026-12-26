@@ -35,4 +35,9 @@ export function practiceRef(item) {
   return { exam, q };
 }
 
+export function needsMaterial(item) {
+  return Boolean(practiceRef(item)) && item.options?.length > 0 &&
+    item.options.every((value, i) => value === '选项 ' + (i + 1)) && !item.passage;
+}
+
 export const questionLabel = item => practiceRef(item)?.q.id || 'Q' + item.number;
