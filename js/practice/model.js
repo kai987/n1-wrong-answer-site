@@ -58,8 +58,9 @@ export function restoreAttempt(a, questions) {
   clean.current = a.current;
   clean.audioTime = Number.isFinite(a.audioTime) && a.audioTime >= 0 ? a.audioTime : 0;
   clean.submitted = a.submitted === true;
+  const flags = new Set(a.flags);
   for (const q of questions) {
-    if (a.flags.includes(q.id)) clean.flags.push(q.id);
+    if (flags.has(q.id)) clean.flags.push(q.id);
     const choice = a.answers[q.id];
     if (Number.isInteger(choice) && choice >= 1 && choice <= q.choices) clean.answers[q.id] = choice;
   }
@@ -67,10 +68,11 @@ export function restoreAttempt(a, questions) {
 }
 
 export function choose(attempt, question, choice) {
-  if (attempt.submitted || !Number.isInteger(choice) || choice < 1 || choice > question.choices) return;
-  if (attempt.instant && attempt.answers[question.id]) return;
+  if (attempt.submitted || !Number.isInteger(choice) || choice < 1 || choice > question.choices) return false;
+  if (attempt.instant && attempt.answers[question.id]) return false;
   if (attempt.answers[question.id] === choice) delete attempt.answers[question.id];
   else attempt.answers[question.id] = choice;
+  return true;
 }
 
 export function verdict(a, q) {
@@ -85,4 +87,8 @@ export function stats(a, list) {
   for (const q of list) result[verdict(a, q)]++;
   result.done = result.total - result.blank;
   return result;
+}
+
+export function wrongQuestions(attempt, list) {
+  return attempt?.submitted ? list.filter(q => verdict(attempt, q) === 'wrong') : [];
 }

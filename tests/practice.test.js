@@ -127,6 +127,7 @@ test('saved exam and retry round-trip through browser storage without double dec
   const previous = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
     setItem: (key,value) => store.set(key,value), getItem: key => store.get(key) ?? null,
+    removeItem: key => store.delete(key),
   } });
   try {
     const { load, write } = await import('../js/practice/storage.js');

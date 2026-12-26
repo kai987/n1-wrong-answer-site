@@ -30,38 +30,46 @@ export function applyReviewResult(question, known, today = todayString()) {
   return next;
 }
 
-export function filterQuestions(items, filters, today = todayString()) {
-  const search = String(filters.search || '').trim().toLowerCase();
-  return items.filter(question => {
-    if (filters.source !== 'all' && question.sourceExam !== filters.source) return false;
-    if (filters.category !== 'all' && question.category !== filters.category) return false;
-    if (!search) return true;
+// Repository mutations replace rows. Weak keys let a replaced row's search
+// text go away with it, including long reading passages.
+const searchIndex = new WeakMap();
+const fold = text => text.normalize('NFKC').toLowerCase();
 
-    const searchable = [
-      question.sourceExam,
-      question.number,
-      question.category,
-      question.subtype,
-      question.passage,
-      question.context,
-      question.stem,
-      question.keyPoint,
-      ...(question.options || []),
-      ...(question.optionExplanations || []),
-    ].join(' ').toLowerCase();
-
-    return searchable.includes(search);
-  });
+function searchText(question) {
+  if (!searchIndex.has(question)) {
+    const fields = [
+      question.sourceExam, question.number, question.category, question.subtype,
+      question.passage, question.context, question.stem, question.keyPoint,
+      question.explanation, question.wrongReason,
+      ...(question.options || []), ...(question.optionExplanations || []),
+    ];
+    searchIndex.set(question, fold(fields.join(' ')));
+  }
+  return searchIndex.get(question);
 }
 
-export function buildDueQueue(items, filters, today = todayString()) {
-  const scoped = filterQuestions(items, filters, today);
+export function filterQuestions(items, filters) {
+  const search = fold(String(filters.search || '').trim());
+  return items.filter(question =>
+    (filters.source === 'all' || question.sourceExam === filters.source)
+    && (filters.category === 'all' || question.category === filters.category)
+    && (!search || searchText(question).includes(search))
+  );
+}
+
+export function buildDueQueue(items, filters, today = todayString(), requestedId = null) {
+  const scoped = filterQuestions(items, filters);
   let queue = scoped.filter(question => isDue(question, today));
   if (!queue.length) queue = scoped.filter(question => !question.mastered);
 
-  return queue.sort((a, b) =>
+  queue.sort((a, b) =>
     b.sourceExam.localeCompare(a.sourceExam)
     || String(a.nextReview || '').localeCompare(String(b.nextReview || ''))
     || a.number - b.number
   );
+
+  // Manual review from the full list can include a mastered or future item.
+  const requested = requestedId && scoped.find(q => q.id === requestedId);
+  if (requested && !queue.includes(requested)) queue.unshift(requested);
+  return queue;
 }

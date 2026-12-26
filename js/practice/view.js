@@ -57,13 +57,19 @@ export function modeHint(instant) {
 }
 
 export function grid(list, a, all) {
-  return sections.map((name, i) => {
-    const qs = list.filter(q => q.section === i + 1);
-    if (!qs.length || (!all && list[a.current].section !== i + 1)) return '';
-    return `<div class="grid-section"><div class="line"><b>${name}</b><span class="muted">${stats(a, qs).done} / ${qs.length}</span></div>
-      <div class="numbers">${qs.map(q => {
-        const index = list.indexOf(q);
-        const mark = a.flags.includes(q.id);
+  const groups = sections.map(() => []);
+  const flags = new Set(a.flags);
+  list.forEach((q, index) => {
+    if (all || list[a.current].section === q.section) groups[q.section - 1].push(index);
+  });
+  return groups.map((indices, i) => {
+    if (!indices.length) return '';
+    const name = sections[i];
+    const done = indices.filter(index => a.answers[list[index].id]).length;
+    return `<div class="grid-section"><div class="line"><b>${name}</b><span class="muted">${done} / ${indices.length}</span></div>
+      <div class="numbers">${indices.map(index => {
+        const q = list[index];
+        const mark = flags.has(q.id);
         const state = verdict(a, q);
         return `<button class="${state} ${mark ? 'marked' : ''}" data-jump="${index}" aria-current="${a.current === index}"
           aria-label="${q.id} ${words[state]}${mark ? ' 已标记' : ''}">${q.number}</button>`;

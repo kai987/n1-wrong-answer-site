@@ -61,3 +61,26 @@ test('due queue prefers due items and falls back to unmastered items', () => {
   assert.deepEqual(buildDueQueue(items, filters, '2026-09-01').map(item => item.id), ['b']);
   assert.deepEqual(buildDueQueue(items, filters, '2026-08-30').map(item => item.id), ['b', 'a']);
 });
+
+test('manual review opens the requested item without bypassing filters', () => {
+  const items = [
+    { id: 'a', sourceExam: '2025-12', number: 1, mastered: true },
+    { id: 'b', sourceExam: '2025-12', number: 2, nextReview: '2027-01-02' },
+    { id: 'c', sourceExam: '2025-07', number: 3, nextReview: '2024-01-02' },
+  ];
+  const filters = { source: 'all', category: 'all' };
+  const queue = id => buildDueQueue(items, filters, '2026-12-27', id).map(q => q.id);
+  assert.deepEqual(queue('a'), ['a','c']);
+  assert.deepEqual(queue('b'), ['b','c']);
+  filters.source = '2025-07';
+  assert.deepEqual(queue('a'), ['c']);
+});
+
+test('search folds Japanese half-width forms and indexes replacements independently', () => {
+  const q = { stem: 'プロジェクト', explanation: 'Ｎ１単語', wrongReason: '不适用' };
+  const search = (item, search) => filterQuestions([item], { source: 'all', category: 'all', search }).length;
+  assert.equal(search(q, 'ﾌﾟﾛｼﾞｪｸﾄ'), 1);
+  assert.equal(search(q, 'n1'), 1);
+  assert.equal(search(q, '不适用'), 1);
+  assert.equal(search({ ...q, stem: '団体' }, 'プロジェクト'), 0);
+});

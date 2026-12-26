@@ -129,3 +129,10 @@ test('legacy override and bridge files are removed from the repository', () => {
     assert.equal(existsSync(new URL(path, import.meta.url)), false, `${path} should not exist`);
   }
 });
+
+test('select style exception is limited to the WebKit native attribute and production still upgrades HTTP', async () => {
+  const { createHash } = await import('node:crypto');
+  const digest = createHash('sha256').update('text-overflow:inherit').digest('base64');
+  assert.equal(html.match(/style-src-attr [^;]+/)[0], `style-src-attr 'unsafe-hashes' 'sha256-${digest}'`);
+  assert.match(html, /upgrade-insecure-requests/);
+});

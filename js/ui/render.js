@@ -2,6 +2,16 @@ import { esc, optLabel } from '../utils.js';
 import { buildDueQueue, filterQuestions, isDue, todayString } from '../review.js';
 import { getOptionExplanations } from '../questions.js';
 
+export function clearDashboard() {
+  switchTab('review');
+  for (const id of ['stats', 'reviewMain', 'queue', 'questionList']) {
+    document.getElementById(id).replaceChildren();
+  }
+  document.getElementById('searchInput').value = '';
+  document.getElementById('categoryFilter').value = 'all';
+  refreshSourceFilter([]);
+}
+
 export function readFilters() {
   return {
     source: document.getElementById('sourceFilter')?.value || 'all',
@@ -25,20 +35,21 @@ export function refreshSourceFilter(items) {
 }
 
 export function renderStats(items, filters) {
-  const scoped = items.filter(question => filters.source === 'all' || question.sourceExam === filters.source);
   const today = todayString();
-  const mastered = scoped.filter(question => question.mastered).length;
-  const dueCount = scoped.filter(question => isDue(question, today)).length;
-  const categoryCounts = {};
-  scoped.forEach(question => {
-    categoryCounts[question.category] = (categoryCounts[question.category] || 0) + 1;
-  });
+  let total = 0, mastered = 0, dueCount = 0, grammar = 0;
+  for (const question of items) {
+    if (filters.source !== 'all' && question.sourceExam !== filters.source) continue;
+    total++;
+    if (question.mastered) mastered++;
+    if (isDue(question, today)) dueCount++;
+    if (question.category === '文法') grammar++;
+  }
 
   document.getElementById('stats').innerHTML = `
-    <div class="stat"><div class="num">${scoped.length}</div><div class="label">错题总数</div></div>
+    <div class="stat"><div class="num">${total}</div><div class="label">错题总数</div></div>
     <div class="stat"><div class="num">${dueCount}</div><div class="label">今天应复习</div></div>
     <div class="stat"><div class="num">${mastered}</div><div class="label">已掌握</div></div>
-    <div class="stat"><div class="num">${categoryCounts['文法'] || 0}</div><div class="label">文法错题（当前重点）</div></div>`;
+    <div class="stat"><div class="num">${grammar}</div><div class="label">文法错题（当前重点）</div></div>`;
 }
 
 function optionAnalysisHtml(question) {
@@ -93,7 +104,7 @@ function readingSummaryHtml(question) {
 }
 
 export function renderReview({ state, items, filters, onReviewResult, onEdit }) {
-  const queue = buildDueQueue(items, filters);
+  const queue = buildDueQueue(items, filters, todayString(), state.currentId);
   const main = document.getElementById('reviewMain');
   const queueElement = document.getElementById('queue');
 
@@ -104,11 +115,8 @@ export function renderReview({ state, items, filters, onReviewResult, onEdit }) 
     return;
   }
 
-  if (!state.currentId || !queue.some(question => question.id === state.currentId)) {
-    state.currentId = queue[0].id;
-  }
-
-  const question = items.find(item => item.id === state.currentId) || queue[0];
+  const question = queue.find(item => item.id === state.currentId) || queue[0];
+  state.currentId = question.id;
   main.innerHTML = `<article class="card question-card">
     <div class="meta">
       <span class="pill warn">${esc(question.sourceExam)}</span>
@@ -190,8 +198,17 @@ export function renderReview({ state, items, filters, onReviewResult, onEdit }) 
 export function renderList({ items, filters, onReview, onEdit, onDelete }) {
   const list = document.getElementById('questionList');
   const today = todayString();
-  const scoped = filterQuestions(items, filters, today)
+  const scoped = filterQuestions(items, filters)
     .sort((a, b) => b.sourceExam.localeCompare(a.sourceExam) || a.category.localeCompare(b.category, 'ja') || a.number - b.number);
+
+  list.onclick = event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const { review, edit, delete: remove } = button.dataset;
+    if (review) onReview(review);
+    else if (edit) onEdit(edit);
+    else if (remove) onDelete(remove);
+  };
 
   if (!scoped.length) {
     list.innerHTML = '<div class="empty">没有匹配的错题。</div>';
@@ -211,9 +228,6 @@ export function renderList({ items, filters, onReview, onEdit, onDelete }) {
     </div>
   </div>`).join('');
 
-  list.querySelectorAll('[data-review]').forEach(button => button.addEventListener('click', () => onReview(button.dataset.review)));
-  list.querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => onEdit(button.dataset.edit)));
-  list.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => onDelete(button.dataset.delete)));
 }
 
 export function switchTab(tab) {

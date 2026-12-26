@@ -1,6 +1,7 @@
+import { createMediaCache } from './media-cache.js';
 import { unlocked } from './vault.js';
 import { hasPaper, media, getCard, privateUrl } from './media.js';
-import { scopes, verdict } from './model.js';
+import { scopes } from './model.js';
 import { esc } from '../utils.js';
 
 const $ = id => document.getElementById(id);
@@ -16,15 +17,14 @@ let lastGroup;
 let manualPage;
 let lastSaved = 0;
 let pageRequest;
-const pageUrls = new Set();
+const cache = createMediaCache(privateUrl);
 
 function releasePages() {
   pageRequest?.abort();
-  for (const url of pageUrls) URL.revokeObjectURL(url);
-  pageUrls.clear();
+  pageRequest = null;
 }
 
-async function loadPage(image, exam, number, signal) {
+async function loadPage(image, exam, number, signal, refresh = false) {
   const name = number + '.png';
   const local = media(exam.id, name);
   const retry = () => {
@@ -34,7 +34,7 @@ async function loadPage(image, exam, number, signal) {
     button.textContent = `第 ${number} 页加载失败，点击重试`;
     button.onclick = () => {
       button.replaceWith(image);
-      loadPage(image, exam, number, signal);
+      loadPage(image, exam, number, signal, true);
     };
     image.replaceWith(button);
   };
@@ -42,10 +42,8 @@ async function loadPage(image, exam, number, signal) {
   try {
     if (local) image.src = local;
     else {
-      const url = await privateUrl(exam.id, name, 'image/png', signal);
-      if (signal.aborted) return URL.revokeObjectURL(url);
-      pageUrls.add(url);
-      image.src = url;
+      const url = await cache.get(exam.id, name, 'image/png', signal, refresh);
+      if (!signal.aborted) image.src = url;
     }
   } catch {
     retry();
@@ -65,19 +63,19 @@ $('fit').onclick = () => resize(100);
 resize(zoom);
 
 function remember(force) {
-  if (!current || !player.readyState) return;
+  if (!current || !player.readyState || !Number.isFinite(player.currentTime)) return;
   const time = player.currentTime;
-  if (force || Math.abs(time - lastSaved) >= 5) {
+  if (time !== lastSaved && (force || Math.abs(time - lastSaved) >= 5)) {
     current.a.audioTime = lastSaved = time;
     current.save();
   }
 }
 
-export function stopReader() {
-  remember(true);
+export function stopReader({ persist = true, keepMedia = false } = {}) {
+  if (persist) remember(true);
   releasePages();
   current?.controller?.abort();
-  if (current?.url) URL.revokeObjectURL(current.url);
+  if (!keepMedia) cache.clear();
   current = null;
   player.pause();
   player.removeAttribute('src');
@@ -155,17 +153,21 @@ function showQuestion(exam, q, a) {
   $('pageLabel').textContent = scopes[q.section] + '　·　单题';
   const hint = ['下線部の読み方を選んでください。','（　）に入る言葉を選んでください。','下線部に最も近い意味を選んでください。',
     'この言葉の使い方として最もよいものを選んでください。','（　）に入る表現を選んでください。','★ に入るものを選んでください。'];
-  const state = verdict(a, q);
-  const revealed = a.submitted || (a.instant && a.answers[q.id]);
-  const stem = esc(card.stem).replace(/\[([^\]]+)\]/g, '<u>$1</u>');
-  box.innerHTML = `<p>${hint[q.part - 1] || q.type}</p><h3>${stem}</h3>` + card.options.map((opt, i) => {
+  if (lastCard !== q) {
+    const stem = esc(card.stem).replace(/\[([^\]]+)\]/g, '<u>$1</u>');
+    box.innerHTML = `<p>${hint[q.part - 1] || q.type}</p><h3>${stem}</h3>` + card.options.map((opt, i) =>
+      `<button data-choice="${i + 1}"><span>${i + 1}</span>${esc(opt)}</button>`).join('');
+    $('viewport').scrollTo(0, 0);
+    lastCard = q;
+  }
+  const revealed = a.submitted || (a.instant && Boolean(a.answers[q.id]));
+  box.querySelectorAll('[data-choice]').forEach((button, i) => {
     const selected = a.answers[q.id] === i + 1;
-    const result = revealed && (q.answer === i + 1 ? 'right' : selected ? state : '');
-    return `<button data-choice="${i + 1}" aria-pressed="${selected}" class="${result || ''}" ${revealed ? 'disabled' : ''}>
-      <span>${i + 1}</span>${esc(opt)}</button>`;
-  }).join('');
-  if (lastCard !== q) $('viewport').scrollTo(0, 0);
-  lastCard = q;
+    button.setAttribute('aria-pressed', String(selected));
+    button.classList.toggle('right', revealed && q.answer === i + 1);
+    button.classList.toggle('wrong', revealed && selected && q.answer !== i + 1);
+    button.disabled = revealed;
+  });
 }
 
 export function turnPage(number) {
@@ -179,7 +181,7 @@ $('changeView').onclick = () => {
   showQuestion(...active);
 };
 
-async function loadRecording(target) {
+async function loadRecording(target, refresh = false) {
   target.controller?.abort();
   const controller = new AbortController();
   target.controller = controller;
@@ -187,10 +189,8 @@ async function loadRecording(target) {
   $('soundError').hidden = true;
   player.hidden = true;
   try {
-    const url = await privateUrl(target.exam.id, 'listening.mp3', 'audio/mpeg', controller.signal);
-    if (target !== current || controller.signal.aborted) return URL.revokeObjectURL(url);
-    if (target.url) URL.revokeObjectURL(target.url);
-    target.url = url;
+    const url = await cache.get(target.exam.id, 'listening.mp3', 'audio/mpeg', controller.signal, refresh);
+    if (target !== current || controller.signal.aborted) return;
     player.src = url;
     player.hidden = false;
   } catch {
@@ -201,7 +201,7 @@ async function loadRecording(target) {
 }
 
 $('audioRetry').onclick = () => {
-  if (current?.remote) void loadRecording(current);
+  if (current?.remote) void loadRecording(current, true);
   else { $('soundError').hidden = true; player.load(); }
 };
 

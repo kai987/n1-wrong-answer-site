@@ -1,4 +1,3 @@
-import { SEED_QUESTIONS } from './data/seed-data.js';
 import { dateOnly, isoToday, normalizeSource } from './utils.js';
 
 export function getOptionExplanations(question) {
@@ -20,15 +19,6 @@ export function getOptionExplanations(question) {
   }
 
   return result;
-}
-
-export function seedQuestions() {
-  return SEED_QUESTIONS.map(question => ({
-    ...question,
-    passage: String(question.passage || ''),
-    options: [...question.options],
-    optionExplanations: [...question.optionExplanations],
-  }));
 }
 
 export function rowToItem(row) {
@@ -62,7 +52,7 @@ export function rowToItem(row) {
   return item;
 }
 
-export function itemToRow(question) {
+export function questionContent(question) {
   return {
     source_exam: normalizeSource(question.sourceExam),
     question_number: question.number,
@@ -80,6 +70,12 @@ export function itemToRow(question) {
     wrong_reason: question.wrongReason,
     key_point: question.keyPoint || null,
     source_note: question.sourceNote || null,
+  };
+}
+
+export function itemToRow(question) {
+  return {
+    ...questionContent(question),
     review_step: question.reviewStep || 0,
     review_count: question.reviewCount || 0,
     last_result: question.lastResult || null,

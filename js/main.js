@@ -1,3 +1,4 @@
+import { createCloudSync } from './cloud-sync.js';
 import { DEFAULT_SOURCE_EXAM } from './constants.js';
 import {
   initializeAuth,
@@ -23,13 +24,13 @@ import {
   authMessage,
   isDuplicateError,
   setAppVisible,
-  setSync,
   toast,
 } from './utils.js';
 import { showLoginMode } from './ui/auth-view.js';
 import { clearEditor, fillEditor, readEditor, setupOptionEditor } from './ui/editor.js';
 import { bindStaticEvents } from './ui/events.js';
 import {
+  clearDashboard,
   readFilters,
   refreshSourceFilter,
   renderList,
@@ -43,22 +44,25 @@ const state = {
   currentId: null,
   activeTab: 'review',
   user: null,
-  loading: false,
+  initialized: false,
 };
 
-const filters = () => readFilters();
+const sync = createCloudSync(state);
 
 function resetSessionState() {
   state.user = null;
   state.items = [];
   state.currentId = null;
-  refreshSourceFilter([]);
+  state.initialized = false;
+  state.activeTab = 'review';
+  clearEditor();
+  clearDashboard();
 }
 
 const passwordRecovery = createPasswordRecoveryHandlers({ resetSessionState });
 
 function renderActivePanel() {
-  const currentFilters = filters();
+  const currentFilters = readFilters();
   if (state.activeTab === 'review') {
     renderReview({
       state,
@@ -83,7 +87,7 @@ function renderActivePanel() {
 
 function renderDashboard({ refreshSources = false } = {}) {
   if (refreshSources) refreshSourceFilter(state.items);
-  renderStats(state.items, filters());
+  renderStats(state.items, readFilters());
   renderActivePanel();
 }
 
@@ -105,145 +109,111 @@ function openEditor(id = null) {
   question ? fillEditor(question) : clearEditor();
 }
 
-async function loadCloud({ ensureDefault = true } = {}) {
-  if (!state.user || state.loading) return;
-  state.loading = true;
-  setSync('正在同步…');
-
-  try {
-    state.items = await loadQuestions(state.user.id, { ensureDefault });
-    state.currentId = null;
-    renderDashboard({ refreshSources: true });
-    setSync(`云端已同步 · ${state.user.email || ''}`, 'ok');
-  } catch (error) {
-    console.error(error);
-    setSync('云端连接失败', 'error');
-    toast('Supabase 数据表尚未配置或连接失败');
-  } finally {
-    state.loading = false;
-  }
+function acceptQuestions(items) {
+  state.items = items;
+  state.initialized = true;
+  state.currentId = null;
+  renderDashboard({ refreshSources: true });
 }
 
-async function handleReviewResult(question, known) {
-  if (!state.user) return;
-  setSync('正在保存复习结果…');
-
-  try {
-    const saved = await saveReview(applyReviewResult(question, known), state.user.id);
-    state.items = state.items.map(item => item.id === saved.id ? saved : item);
-    state.currentId = null;
-    renderDashboard();
-    setSync(`云端已同步 · ${state.user.email || ''}`, 'ok');
-    toast(known
-      ? `${saved.sourceExam} Q${saved.number}：下次 ${saved.nextReview}`
-      : `${saved.sourceExam} Q${saved.number}：明天再次复习`);
-  } catch (error) {
-    console.error(error);
-    setSync('同步失败', 'error');
-    toast('保存失败');
-  }
+function handleReviewResult(question, known) {
+  return sync('正在保存复习结果…',
+    userId => saveReview(applyReviewResult(question, known), userId),
+    saved => {
+      state.items = state.items.map(item => item.id === saved.id ? saved : item);
+      if (state.currentId === saved.id) state.currentId = null;
+      renderDashboard();
+      toast(known
+        ? `${saved.sourceExam} Q${saved.number}：下次 ${saved.nextReview}`
+        : `${saved.sourceExam} Q${saved.number}：明天再次复习`);
+    },
+    () => toast('保存失败'));
 }
 
-async function handleDelete(id) {
+function handleDelete(id) {
   if (!state.user || !window.confirm('确认删除这道错题？')) return;
-
-  try {
-    await deleteQuestion(id, state.user.id);
+  return sync('正在删除…', userId => deleteQuestion(id, userId), () => {
     state.items = state.items.filter(question => question.id !== id);
     if (state.currentId === id) state.currentId = null;
     renderDashboard({ refreshSources: true });
     toast('已从云端删除');
-  } catch (error) {
-    console.error(error);
-    toast('删除失败');
-  }
+  }, () => toast('删除失败'));
 }
 
-async function handleEditorSubmit(event) {
+function handleEditorSubmit(event) {
   event.preventDefault();
-  if (!state.user) return;
-
   const id = document.getElementById('editId').value;
-  const existing = state.items.find(question => question.id === id) || null;
-  setSync('正在保存…');
-
-  try {
-    const saved = await saveQuestion(readEditor(existing), state.user.id);
-    if (existing) {
-      state.items = state.items.map(item => item.id === saved.id ? saved : item);
-      toast('已更新错题');
-    } else {
-      state.items.push(saved);
-      toast('已添加错题');
-    }
-
+  const existing = state.items.find(question => question.id === id);
+  if (id && !existing) return toast('题目已变更，请重新选择。');
+  return sync('正在保存…', userId => saveQuestion(readEditor(existing), userId), saved => {
+    if (existing) state.items = state.items.map(item => item.id === saved.id ? saved : item);
+    else state.items.push(saved);
+    toast(existing ? '已更新错题' : '已添加错题');
     clearEditor();
     state.activeTab = 'all';
     switchTab('all');
     renderDashboard({ refreshSources: true });
-    setSync(`云端已同步 · ${state.user.email || ''}`, 'ok');
-  } catch (error) {
-    console.error(error);
-    toast(isDuplicateError(error) ? '同一来源中题号不能重复' : '保存失败');
-    setSync('同步失败', 'error');
-  }
+  }, error => toast(isDuplicateError(error) ? '同一来源中题号不能重复' : '保存失败'));
+}
+
+// Once a bulk RPC commits, a failed follow-up read must not be described as a rollback.
+function replaceAndReload(label, mutate, message) {
+  const user = state.user;
+  let committed = false;
+  return sync(label, async userId => {
+    const count = await mutate(userId);
+    committed = true;
+    if (state.user !== user) return;
+    const items = await loadQuestions(userId, { ensureDefault: false });
+    return { items, count };
+  }, ({ items, count }) => {
+    if (mutate !== resetProgress) clearEditor();
+    acceptQuestions(items);
+    toast(message(count));
+  }, () => toast(committed ? '云端已更新，重新读取失败，请刷新页面。' : '云端操作失败，请检查连接。'));
 }
 
 async function handleImport(file) {
+  const user = state.user;
+  if (!user) return;
+  let normalized;
   try {
-    const normalized = await readImportFile(file);
-    if (!window.confirm(`导入将用 ${normalized.length} 道题替换当前账号的全部云端错题。导入为事务操作，失败时原数据不会变化。继续吗？`)) return;
-
-    setSync('正在安全导入云端…');
-    const count = await replaceAllQuestions(normalized);
-    await loadCloud({ ensureDefault: false });
-    toast(`已安全导入 ${count} 道错题`);
+    normalized = await readImportFile(file);
   } catch (error) {
-    console.error(error);
-    setSync('导入失败，原数据未更改', 'error');
-    window.alert(`导入失败：${error?.message || '无法识别该 JSON 文件'}`);
-  }
-}
-
-async function handleResetProgress() {
-  if (!state.user || !window.confirm('只重置复习进度，保留所有来源的题目与编辑内容？')) return;
-
-  try {
-    await resetProgress(state.user.id);
-    await loadCloud();
-    toast('复习进度已重置');
-  } catch (error) {
-    console.error(error);
-    toast('重置失败');
-  }
-}
-
-async function handleRestoreDefault() {
-  if (!state.user || !window.confirm(`只恢复 ${DEFAULT_SOURCE_EXAM} 的初始35道错题。其他来源的错题不会删除。继续吗？`)) return;
-
-  try {
-    const count = await restoreDefaultExam();
-    await loadCloud({ ensureDefault: false });
-    clearEditor();
-    toast(`已事务恢复 ${DEFAULT_SOURCE_EXAM} 初始 ${count} 题`);
-  } catch (error) {
-    console.error(error);
-    toast('恢复失败，原题库未更改');
-  }
-}
-
-async function handleSession(session) {
-  state.user = session?.user || null;
-  setAppVisible(Boolean(state.user));
-
-  if (state.user) {
-    await loadCloud();
+    if (user === state.user) window.alert(`导入失败：${error?.message || '无法识别该 JSON 文件'}`);
     return;
   }
+  if (user !== state.user || !normalized.length) return;
+  if (!window.confirm(`导入将用 ${normalized.length} 道题替换当前账号的全部云端错题。导入为事务操作，失败时原数据不会变化。继续吗？`)) return;
+  return replaceAndReload('正在安全导入云端…', () => replaceAllQuestions(normalized),
+    count => `已安全导入 ${count} 道错题`);
+}
 
-  showLoginMode();
-  resetSessionState();
-  authMessage('首次使用请注册；已有账号可直接登录。');
+function handleResetProgress() {
+  if (!state.user || !window.confirm('只重置复习进度，保留所有来源的题目与编辑内容？')) return;
+  return replaceAndReload('正在重置进度…', resetProgress, () => '复习进度已重置');
+}
+
+function handleRestoreDefault() {
+  if (!state.user || !window.confirm(`只恢复 ${DEFAULT_SOURCE_EXAM} 的初始35道错题。其他来源的错题不会删除。继续吗？`)) return;
+  return replaceAndReload('正在恢复初始题库…', restoreDefaultExam,
+    count => `已事务恢复 ${DEFAULT_SOURCE_EXAM} 初始 ${count} 题`);
+}
+
+function handleSession(session) {
+  const user = session?.user;
+  if (!user || state.user?.id !== user.id) resetSessionState();
+  setAppVisible(Boolean(user));
+  if (!user) {
+    showLoginMode();
+    authMessage('首次使用请注册；已有账号可直接登录。');
+    return;
+  }
+  state.user ??= { id: user.id, email: user.email };
+  return sync('正在同步…',
+    userId => loadQuestions(userId, { ensureDefault: !state.initialized }),
+    acceptQuestions,
+    () => toast('Supabase 数据表尚未配置或连接失败'));
 }
 
 function bindEvents() {
@@ -256,7 +226,7 @@ function bindEvents() {
     onSignOut: () => void signOut(),
     onTab: activateTab,
     onSourceFilter: () => {
-      renderStats(state.items, filters());
+      renderStats(state.items, readFilters());
       renderActivePanel();
     },
     onCategoryFilter: renderActivePanel,

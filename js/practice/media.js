@@ -24,6 +24,7 @@ export function attachDirectory(selection) {
   if (!next.size) return false;
   for (const url of urls.values()) URL.revokeObjectURL(url);
   urls.clear();
+  cards.clear();
   for (const [key, file] of next) files.set(key, file);
   return true;
 }
@@ -51,23 +52,26 @@ export async function privateUrl(id, name, type, signal) {
 
 const cards = new Map();
 
-export async function readCards(exam) {
+export async function readCards(exam, verified) {
+  if (cards.has(exam.id)) return;
   const file = files.get(exam.id + '/cards.json');
   const hosted = unlocked() && exam.id === '2026-12' && !installed.get(exam.id)?.cards && !file;
   if (!hosted && !installed.get(exam.id)?.cards && !file) return;
   try {
-    const data = hosted ? JSON.parse(new TextDecoder().decode(await fetchPrivate(exam.id + '/cards.json')))
+    const data = hosted ? JSON.parse(new TextDecoder().decode(verified ?? await fetchPrivate(exam.id + '/cards.json')))
       : file ? JSON.parse(await file.text()) : await (await fetch(media(exam.id, 'cards.json'))).json();
+    const rows = new Map();
     for (const q of exam.questions) {
       const card = data[q.id];
       if (typeof card?.stem === 'string' && Array.isArray(card.options) &&
           card.options.length === q.choices && card.options.every(opt => typeof opt === 'string')) {
-        cards.set(exam.id + q.id, card);
+        rows.set(q.id, card);
       }
     }
+    cards.set(exam.id, rows);
   } catch {
     // The paper is still usable without the optional typeset questions.
   }
 }
 
-export const getCard = (exam, q) => cards.get(exam.id + q.id);
+export const getCard = (exam, q) => cards.get(exam.id)?.get(q.id);

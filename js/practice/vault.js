@@ -51,13 +51,13 @@ export function unlocked() {
 export async function unlock(input) {
   const code = input.trim().split('#unlock=').at(-1);
   const candidate = await importKey(code);
-  await fetchPrivate('2026-12/cards.json', undefined, candidate);
+  const cards = await fetchPrivate('2026-12/cards.json', undefined, candidate);
   key = candidate;
   try {
     await keyStore('put', key);
-    return true;
+    return { saved: true, cards };
   } catch {
-    return false;
+    return { saved: false, cards };
   }
 }
 
