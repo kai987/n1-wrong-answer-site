@@ -1,6 +1,35 @@
 # N1 真题错题补全
 
-这项本机任务只处理已授权账号在真题练习中答错、且仍保留自动生成占位内容的记录。已填写的题目、手动创建的记录和其他账号不在处理范围。任务按小时检查。Mac 离线时 Supabase 会保留错题，下次运行继续。无需在手机上保持网页打开。
+## 线上流程
+
+手机与电脑走同一条写入路径。逐题判分在选错时收录，交卷判分在提交时收录。只有已绑定的学习者、已判错且仍为系统初始占位内容的记录会进入私有待处理视图。Mac 上的旧定时任务已暂停。
+
+1. `public.wrong_answers` 插入触发器把待处理任务登记到 `n1_enrichment.deliveries`。pg_net 在事务提交后立即发送带签名的随机任务号和时间戳。触发异常不会回滚答题记录。网络队列不含题文、选择、账号或可用来认领任务的凭据。
+2. Cloudflare Worker 验签并检查时效，通过受限的 `n1_material_exchange` 领取任务。领取和回传只允许各一次。数据库会检查独立用途的签名、任务版本和有效期。Worker 不持有 Supabase service role 密钥，数据库没有解密试卷的密钥。没有面向浏览器的题库下载接口。
+3. Worker 从私有 KV 取对应页，在内存解密。听力按考期、大题、番与質問定位。2025 年 7 月原文 PDF 缺少問題5，使用录音核对后的文字摘录。2026 年 12 月直接使用卷内原文。模型接收该题所需材料和作答选项，不能访问数据库。每题独立生成，图像文字识别存在误差。
+4. 生成结果通过 `worker/material.mjs` 和 `n1_enrichment.complete` 校验。答案必须和现有题库一致。核对选项数量、判定顺序和逐项说明。仅变更八个内容字段，用户手动编辑、复习、切换账号或删除过期记录时不会强制覆盖。错题本有待处理项时定期刷新，保留选中项、解析展开状态和现有播放器。
+5. 每分钟执行一次 `n1_enrichment.sweep()`，回收超时任务，处理限流与断线后的积压。失败后依次等待约 1 分钟、5 分钟、30 分钟、6 小时。其他题可继续。待处理题在用户刷新或重新登录后仍然保留。
+
+## 额度和维护
+
+默认最多同时处理 3 题。每日按 UTC 独立记账。任务使用 [Qwen 3.8 27B](https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/)，按 [Cloudflare 的计价表](https://developers.cloudflare.com/workers-ai/platform/pricing/) 预留输入和输出额度，再用模型返回的用量估算。当前配置为每天 9,200 Neurons，给其他用量留出余量。额度不足时，任务自动等到下一个 UTC 日再执行。此限制仅覆盖本项目，无法统计同一账号的其他服务，价格变化时需复核。服务端仍会执行平台自身的配额限制。
+
+只读检查示例
+
+```sql
+select enabled, max_running, budget from n1_enrichment.cloud_config;
+select count(*) as outstanding from n1_enrichment.pending;
+select count(*) as running from n1_enrichment.deliveries;
+select day, neurons, completed, failed, limited from n1_enrichment.usage_day order by day desc limit 7;
+```
+
+Pages 只发布静态站点。独立 Worker 使用 `worker/wrangler.jsonc` 部署。该文件仅含公开的项目地址、发布密钥及绑定标识。更换项目时必须配置独立 KV、绑定 Workers AI，使用新的 32 字节随机媒体密钥 MATERIAL_KEY（十六进制），并用 Supabase Vault 中的随机签名密钥配置独立的 SIGNING_KEY。将该 Vault 项的 ID 和 HTTPS 地址填入私有 cloud_config。首次安装默认未启用，需先绑定已授权的单一学习者。不得使用个人 QR 密钥。密钥只在 Vault、Worker Secrets 及 Git 之外的受限运维文件中存放。部署使用 `wrangler deploy -c worker/wrangler.jsonc`，不要启用公开调试或记录请求正文。
+
+重建题源时，先用 pdftoppm 将各期听力原文 PDF 按 1 开始的页序转换为 t-01.jpg 等，按考期放入临时目录。确认 `worker/transcripts.mjs` 的原文页码，核对 2025-07 的个人录音摘录和 2026-12 的文字卡。执行 `node scripts/cloud-pages.mjs <仓库外空目录> <听力页目录>` 后仅向上述独立 KV 批量写入加密数据。更新材料应先在新的命名空间验证再切换。不要提交原始输入、输出批次或密钥。
+
+## 离线核对与异常排查
+
+以下保留本机手工核对工具，供管理员排查有争议的题。生产补全不调用这些工具。不要将本机定时任务与云端同时运行。
 
 ## 读取任务
 

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "for file in js/*.js js/*/*.js scripts/*.mjs theme*.js; do node --check \"$file\" || exit 1; done",
+    "check": "for file in js/*.js js/*/*.js scripts/*.mjs worker/*.mjs theme*.js; do node --check \"$file\" || exit 1; done",
     "start": "node scripts/serve.mjs"
   }
 }

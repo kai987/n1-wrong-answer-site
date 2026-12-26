@@ -3,3 +3,5 @@ papers-local/
 
 supabase/.temp/
 public-site/
+
+.wrangler/

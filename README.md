@@ -27,9 +27,11 @@ Mac 上双击 `启动真题练习.command`，或在项目目录运行 `npm start
 4. 旧版和未登录时的进度保存在当前站点的浏览器中。登录后，在原浏览器点「导入本机进度」，可把还没有云端记录的练习和其中已判错的题一并导入。已存在或已重置的云端练习会跳过，本机原记录保留。共用设备请先核对账号。
 5. 登录后网络中断时，未上传记录按账号在本机排队。联网或重新进入页面时会重试。若两台设备修改了同一份练习，点「选择进度」比较两份记录后再决定。未同步前不要清理站点数据。
 
-已启用补全的账号会先收到错题，再由本机任务每小时检查并补全日文题干、原选项、阅读原文、文章要点及逐项中文解析。听力按原题保留三项或四项。作答后可以查看听力文本、正确依据、误选原因和复习重点。任务需要这台 Mac 上的 Codex 和原始资料可用，休眠期间已收录的错题会保留，恢复后继续。已打开的错题本可刷新查看。详情见[自动补全说明](docs/practice-materials.md)。
+已启用补全的账号答错后，Supabase 在错题首次入库时触发云端处理。手机显示「已同步」后即可关页，处理不需要 Mac 在线。Cloudflare Worker 按题号取出对应材料，生成日文题干、原选项、完整阅读原文或听力文本，并逐项给出中文解析。错题本打开时会自动检查待补全的题目。正在编辑的题会等你退出编辑器后再刷新。
 
-Supabase 保存作答进度及授权账号的错题文本与解析。原卷文件、个人链接、解锁密钥和录音不会随补全任务写入数据库。笔试 Q1–Q99 沿用原题号，听力 L1–L99 在数据库中使用 101–199，页面显示原听力题号。
+答错即触发，识别和生成需要时间。批量交卷会排队。原文缺失、参考答案不一致、服务限流或额度不足时保留原错题和答题记录，云端稍后重试。AI 识别和中文解析可能有误，请以原卷为准。详见[处理流程、预算和运维](docs/practice-materials.md)。
+
+Supabase 保存作答进度和错题文本。独立的 Cloudflare 私有 KV 用另一把密钥加密保存试卷页、听力原文页和少量文字材料。云端处理不使用个人二维码密钥，不发送账号标识、手写笔记、整份 PDF 或录音给模型。笔试 Q1–Q99 沿用原题号，听力 L1–L99 在数据库中使用 101–199，页面显示原听力题号。
 
 ## 题库与资料
 
@@ -69,7 +71,8 @@ npm start
 - HTML / CSS / Vanilla JavaScript ES Modules
 - Supabase Auth：邮箱 + 密码登录、邮件找回密码
 - Supabase Postgres：错题与复习进度云端保存
-- Supabase RLS：每个用户只能访问自己的数据
+- Supabase RLS 提供用户数据隔离。pg_net 负责提交后的唤醒，pg_cron 负责重试。
+- Cloudflare Workers、Workers AI 和独立 KV 负责云端识题与解析。
 - Node 内置测试：零第三方测试依赖
 - GitHub Actions：语法检查、单元测试通过后自动部署 Pages
 
@@ -168,6 +171,7 @@ supabase/migrations/20260908_add_reading_passage.sql
 supabase/migrations/20260908_persist_reading_passages_in_seed_rpcs.sql
 supabase/migrations/20261226171033_sync_practice_progress.sql
 supabase/migrations/20261226180509_practice_materials_queue.sql
+supabase/migrations/20261226182935_cloud_practice_enrichment.sql
 ```
 
 现有 Supabase 项目已经应用这些迁移。新建项目时先运行 `schema.sql`，再运行 migrations 目录中的后续迁移。

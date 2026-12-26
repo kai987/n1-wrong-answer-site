@@ -121,6 +121,37 @@ export function readingSummaryHtml(question) {
   return `<div class="ex-block reading-summary"><h4>文章要点 / 现有摘要</h4><p>${esc(question.context)}</p></div>`;
 }
 
+function reviewDetails(question) {
+  return `<div class="explain-grid">
+        ${readingSummaryHtml(question)}
+        <div class="ex-block good"><h4>正确选项 <span class="answer-option-number">${optLabel(question.correctAnswer)}</span></h4><p>${esc(question.options[question.correctAnswer - 1])}</p></div>
+        <div class="ex-block bad"><h4>你当时选了 <span class="answer-option-number">${optLabel(question.userAnswer)}</span></h4><p>${esc(question.options[question.userAnswer - 1])}</p></div>
+        <div class="ex-block good"><h4>为什么正确</h4><p>${esc(question.explanation)}</p></div>
+        <div class="ex-block bad"><h4>为什么你的选项不对</h4><p>${esc(question.wrongReason)}</p></div>
+        <div class="ex-block"><h4>复习重点</h4><p>${esc(question.keyPoint || '')}</p></div>
+      </div>
+      ${optionAnalysisHtml(question)}`;
+}
+
+export function refreshReviewMaterial(question) {
+  const main = document.getElementById('reviewMain');
+  const pending = main.querySelector('[data-pending]');
+  if (!pending) return;
+  pending.remove();
+  const paper = main.querySelector('.review-paper');
+  if (paper && (!practiceRef(question)?.q.audio || practiceRef(question)?.exam.transcriptOnly)) {
+    closePaper();
+    paper.insertAdjacentHTML('beforebegin',preQuestionMaterialHtml(question));
+    paper.remove();
+  }
+  main.querySelector('.stem').textContent = question.stem;
+  main.querySelectorAll('.option').forEach((button,index) => {
+    const label = button.lastElementChild;
+    if (label.firstChild?.nodeType === Node.TEXT_NODE) label.firstChild.textContent = question.options[index];
+  });
+  main.querySelector('.review-detail').innerHTML = reviewDetails(question);
+}
+
 export function renderReview({ state, items, filters, onReviewResult, onEdit }) {
   closePaper();
   const queue = buildDueQueue(items, filters, todayString(), state.currentId);
@@ -143,7 +174,7 @@ export function renderReview({ state, items, filters, onReviewResult, onEdit }) 
       <span class="pill">${esc(questionLabel(question))}</span>
       <span class="pill">${esc(question.subtype || '')}</span>
       ${question.sourceNote ? `<span class="pill warn">${esc(question.sourceNote)}</span>` : ''}
-      ${needsMaterial(question) ? '<span class="pill warn">原文与详解待补全</span>' : ''}
+      ${needsMaterial(question) ? '<span class="pill warn" data-pending>云端正在补全解析</span>' : ''}
       <span class="pill">PDF p.${esc(question.page || '—')}</span>
     </div>
     <h2 class="question-title">先重新做一遍，再看解析</h2>
@@ -156,15 +187,7 @@ export function renderReview({ state, items, filters, onReviewResult, onEdit }) 
     </div>
     <div class="reveal"><button type="button" class="btn primary" id="revealBtn">显示我的旧答案与解析</button></div>
     <div class="explain" id="explainBox">
-      <div class="explain-grid">
-        ${readingSummaryHtml(question)}
-        <div class="ex-block good"><h4>正确选项 <span class="answer-option-number">${optLabel(question.correctAnswer)}</span></h4><p>${esc(question.options[question.correctAnswer - 1])}</p></div>
-        <div class="ex-block bad"><h4>你当时选了 <span class="answer-option-number">${optLabel(question.userAnswer)}</span></h4><p>${esc(question.options[question.userAnswer - 1])}</p></div>
-        <div class="ex-block good"><h4>为什么正确</h4><p>${esc(question.explanation)}</p></div>
-        <div class="ex-block bad"><h4>为什么你的选项不对</h4><p>${esc(question.wrongReason)}</p></div>
-        <div class="ex-block"><h4>复习重点</h4><p>${esc(question.keyPoint || '')}</p></div>
-      </div>
-      ${optionAnalysisHtml(question)}
+      <div class="review-detail">${reviewDetails(question)}</div>
       <div class="review-actions">
         <button type="button" class="btn danger" id="againBtn">还需复习 · 明天再来</button>
         <button type="button" class="btn primary" id="knowBtn">已掌握 · 拉长间隔</button>
@@ -198,8 +221,8 @@ export function renderReview({ state, items, filters, onReviewResult, onEdit }) 
     document.getElementById('revealBtn').disabled = true;
   });
 
-  document.getElementById('againBtn').addEventListener('click', () => onReviewResult(question, false));
-  document.getElementById('knowBtn').addEventListener('click', () => onReviewResult(question, true));
+  document.getElementById('againBtn').addEventListener('click', () => onReviewResult(state.items.find(i => i.id === question.id) || question, false));
+  document.getElementById('knowBtn').addEventListener('click', () => onReviewResult(state.items.find(i => i.id === question.id) || question, true));
   document.getElementById('editThisBtn').addEventListener('click', () => onEdit(question.id));
 
   queueElement.innerHTML = queue.slice(0, 12).map(item => `
@@ -239,7 +262,7 @@ export function renderList({ items, filters, onReview, onEdit, onDelete }) {
   list.innerHTML = scoped.map(question => `<div class="row">
     <div><div class="qid">${esc(questionLabel(question))}</div><div class="mini">${esc(question.sourceExam)}</div><div class="mini">${esc(question.category)}</div></div>
     <div class="row-main">
-      <div class="stem-mini">${needsMaterial(question) ? '待补全 · ' : ''}${esc(question.stem)}</div>
+      <div class="stem-mini">${needsMaterial(question) ? '补全中 · ' : ''}${esc(question.stem)}</div>
       <div class="mini"><span class="status-dot ${question.mastered ? 'good' : isDue(question, today) ? 'due' : ''}"></span>${question.mastered ? '已掌握' : isDue(question, today) ? '到期复习' : `下次 ${question.nextReview}`} · 你选 ${optLabel(question.userAnswer)} → 正确 ${optLabel(question.correctAnswer)}</div>
     </div>
     <div class="row-actions">

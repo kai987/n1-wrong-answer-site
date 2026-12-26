@@ -1,3 +1,4 @@
+import { watchMaterials } from './material-watch.js';
 import { createCloudSync } from './cloud-sync.js';
 import { DEFAULT_SOURCE_EXAM } from './constants.js';
 import {
@@ -155,7 +156,7 @@ function handleEditorSubmit(event) {
   }, error => toast(isDuplicateError(error) ? '题号重复' : '保存失败，请刷新后重试'));
 }
 
-// Once a bulk RPC commits, a failed follow-up read must not be described as a rollback.
+// A failed read cannot undo a committed RPC.
 function replaceAndReload(label, mutate, message) {
   const user = state.user;
   let committed = false;
@@ -251,6 +252,7 @@ async function bootstrap() {
     return;
   }
 
+  watchMaterials(state, supabase, renderActivePanel);
   try {
     await initializeAuth({
       onSession: handleSession,

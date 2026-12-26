@@ -1,0 +1,23 @@
+{
+  "name": "jlpt-n1-enrichment-v1",
+  "main": "index.mjs",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "MATERIALS",
+      "id": "549b0f570afa4b86ae5340ad7d93e6bb"
+    }
+  ],
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "SUPABASE_URL": "https://flpmblfscgcbrprwwckz.supabase.co",
+    "SUPABASE_PUBLISHABLE": "sb_publishable_l2Gja5i6yw4CLv54fJqvWg_01YKpu4Y"
+  }
+}
